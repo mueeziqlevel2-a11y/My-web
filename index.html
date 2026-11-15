@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <script>
+      (function() {
+        try {
+          let target = window;
+          let desc = Object.getOwnPropertyDescriptor(target, 'fetch');
+          if (!desc && Object.getPrototypeOf(window)) {
+            target = Object.getPrototypeOf(window);
+            desc = Object.getOwnPropertyDescriptor(target, 'fetch');
+          }
+          if (desc && (!desc.writable || !desc.set)) {
+            let currentFetch = window.fetch;
+            Object.defineProperty(window, 'fetch', {
+              get: function() { return currentFetch; },
+              set: function(v) { currentFetch = v; },
+              configurable: true,
+              enumerable: true
+            });
+          }
+        } catch (e) {
+          console.warn('Fetch descriptor patch skipped:', e);
+        }
+      })();
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mueez Ahmed — SE Student at FAST-NUCES Islamabad</title>
+    <meta
+      name="description"
+      content="Portfolio of Mueez Ahmed — Software Engineering (SE) student at FAST-NUCES Islamabad specializing in web development using AI."
+    />
+    <meta property="og:title" content="Mueez Ahmed — SE Student at FAST-NUCES Islamabad" />
+    <meta
+      property="og:description"
+      content="Software Engineering student at FAST-NUCES Islamabad building fast, clean websites using AI."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#FAFAFA] text-zinc-900 antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
