@@ -17,7 +17,7 @@ export const PERSONAL_INFO = {
   bio: 'I am a current Software Engineering (SE) student at FAST-NUCES Islamabad (admitted 2026, study ongoing) focused on modern web development using AI. I create clean, mobile-responsive concept websites as personal web projects—exploring salons, clinics, gyms, and dining experiences—using structured engineering fundamentals and AI-assisted workflows.',
   avatarUrl: '/assets/aistudio/1794731321437_2c22fe2d.jpg',
   stats: [
-    { label: 'Personal Web Projects', value: '6 Live' },
+    { label: 'Personal Web Projects', value: '7 Live' },
     { label: 'FAST-NUCES Islamabad', value: 'BS SE · Ongoing' },
     { label: 'FBISE ICS (APS)', value: '954 / 1100 (86.7%)' },
     { label: 'FBISE Matriculation', value: '924 / 1100 (84.0%)' },
@@ -114,15 +114,27 @@ export const EXPERIENCE_DATA: ExperienceItem[] = [
     description:
       'Designing, building, and deploying clean, mobile-friendly concept websites as self-initiated projects using AI-assisted web development workflows.',
     achievements: [
-      'Created and deployed 6 personal web projects on Netlify and Railway (Obee’s Saloon, UJ’s Saloon, Chees O’Clock, Molvi on Snacks, The Dentist Clinic, and Vision Fitness).',
+      'Created and deployed 7 personal web projects on Netlify (Codexam, Obee’s Saloon, UJ’s Saloon, Chees O’Clock, Molvi on Snacks, The Dentist Clinic, and Vision Fitness).',
       'Uses modern AI-assisted development tools alongside React, TypeScript, and Tailwind CSS for clean layout iteration and build quality.',
       'Focuses on responsive mobile design, clear visual hierarchy, and practical interactive flows.',
     ],
-    skillsUsed: ['Web Development using AI', 'React', 'TypeScript', 'Tailwind CSS', 'Netlify', 'Railway'],
+    skillsUsed: ['Web Development using AI', 'React', 'TypeScript', 'Tailwind CSS', 'Netlify'],
   },
 ];
 
 export const WEB_PROJECTS: Project[] = [
+  {
+    id: 'codexam',
+    title: 'Codexam',
+    category: 'Coding',
+    conceptType: 'Coding & Exam Platform',
+    description:
+      'A clean web platform I created for coding practice, technical assessments, and structured exam workflows with an intuitive, distraction-free interface.',
+    tags: ['Web Development using AI', 'React', 'Tailwind CSS', 'Netlify'],
+    features: ['Coding Exam Interface', 'Structured Assessment Flow', 'Responsive Layout', 'Live on Netlify'],
+    liveUrl: 'https://codexam.netlify.app/',
+    stats: 'Personal Project · Netlify',
+  },
   {
     id: 'obees-saloon',
     title: 'Obee’s Saloon',
@@ -154,10 +166,10 @@ export const WEB_PROJECTS: Project[] = [
     conceptType: 'Dining & Fast Food Concept',
     description:
       'An interactive digital menu and ordering concept created for Chees O’Clock with category filters, combo highlights, and an order flow.',
-    tags: ['Web Development using AI', 'Digital Menu', 'Responsive UI', 'Railway'],
-    features: ['Categorized Food Menu', 'Interactive Order Flow', 'Featured Deals', 'Live on Railway'],
-    liveUrl: 'https://chees-o-clock.up.railway.app/',
-    stats: 'Personal Project · Railway',
+    tags: ['Web Development using AI', 'Digital Menu', 'Responsive UI', 'Netlify'],
+    features: ['Categorized Food Menu', 'Interactive Order Flow', 'Featured Deals', 'Live on Netlify'],
+    liveUrl: 'https://cheez-o-clock.netlify.app/',
+    stats: 'Personal Project · Netlify',
   },
   {
     id: 'molvi-on-snacks',

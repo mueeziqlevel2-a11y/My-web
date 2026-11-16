@@ -15,6 +15,94 @@ export const ProjectAnimatedLogo: React.FC<ProjectAnimatedLogoProps> = ({
   const sizeClass = compact ? 'h-full w-full' : 'h-full w-full';
 
   switch (projectId) {
+    case 'codexam':
+      return (
+        <div
+          className={`${sizeClass} relative flex flex-col items-center justify-center bg-[#0F172A] text-slate-100 select-none overflow-hidden`}
+        >
+          <svg
+            viewBox="0 0 220 120"
+            className="w-48 sm:w-52 h-auto"
+            aria-label="Codexam animated logo"
+          >
+            {/* Outer Workspace Frame */}
+            <motion.rect
+              x="74"
+              y="22"
+              width="72"
+              height="48"
+              rx="8"
+              fill="#1E293B"
+              stroke="#334155"
+              strokeWidth="1.5"
+              animate={prefersReducedMotion ? {} : { scale: [0.99, 1.015, 0.99] }}
+              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+              style={{ transformOrigin: '110px 46px' }}
+            />
+
+            {/* Animated Code Brackets < /> */}
+            <motion.path
+              d="M95 39 L86 46 L95 53"
+              fill="none"
+              stroke="#38BDF8"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              animate={prefersReducedMotion ? {} : { x: [0, -2.5, 0] }}
+              transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+            />
+            <motion.path
+              d="M125 39 L134 46 L125 53"
+              fill="none"
+              stroke="#38BDF8"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              animate={prefersReducedMotion ? {} : { x: [0, 2.5, 0] }}
+              transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+            />
+
+            {/* Slash & Blinking Cursor */}
+            <line x1="113" y1="36" x2="105" y2="56" stroke="#94A3B8" strokeWidth="1.8" strokeLinecap="round" />
+            <motion.rect
+              x="116"
+              y="38"
+              width="2.4"
+              height="16"
+              rx="1"
+              fill="#F8FAFC"
+              animate={prefersReducedMotion ? {} : { opacity: [1, 0.15, 1] }}
+              transition={{ duration: 1.1, repeat: Infinity, ease: 'easeInOut' }}
+            />
+
+            {/* Wordmark */}
+            <text
+              x="110"
+              y="95"
+              textAnchor="middle"
+              className="font-display"
+              fill="#F8FAFC"
+              fontSize="14"
+              fontWeight="700"
+              letterSpacing="4"
+            >
+              CODEXAM
+            </text>
+            <text
+              x="110"
+              y="109"
+              textAnchor="middle"
+              fill="#38BDF8"
+              fontSize="7.5"
+              fontWeight="600"
+              letterSpacing="3"
+            >
+              CODING &amp; EXAMS
+            </text>
+          </svg>
+        </div>
+      );
+
     case 'obees-saloon':
       return (
         <div
