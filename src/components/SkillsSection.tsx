@@ -11,7 +11,7 @@ export const SkillsSection: React.FC = () => {
             Skills & Areas of Focus
           </h2>
           <p className="text-sm sm:text-base text-zinc-600 leading-relaxed">
-            Practical software engineering habits paired with AI-assisted web development and video production for MNAX Studios.
+            Combining vibe coding and AI-assisted web building with my Software Engineering studies and video production for MNAX Studios.
           </p>
         </div>
 

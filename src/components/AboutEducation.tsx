@@ -11,7 +11,7 @@ export const AboutEducation: React.FC = () => {
           <div className="lg:col-span-4 space-y-2">
             <p className="text-xs font-medium text-zinc-500">Focus &amp; Practice · Ongoing</p>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-zinc-900 tracking-tight">
-              Web Development using AI
+              Vibe Coding &amp; Web Development using AI
             </h2>
             <p className="text-sm text-zinc-600 leading-relaxed">
               Personal web projects built across Rawalpindi and Islamabad, turning concept ideas into clean, live websites.

@@ -29,7 +29,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume }) => {
                 {PERSONAL_INFO.name}
               </h1>
               <p className="text-lg sm:text-xl font-medium text-blue-950/90 text-balance">
-                SE Student at FAST-NUCES Islamabad · Web Development using AI
+                Vibe Coder · SE Student at FAST-NUCES Islamabad
               </p>
             </div>
 

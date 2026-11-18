@@ -3,8 +3,8 @@ import { CertificateItem, EducationItem, ExperienceItem, Project, SkillGroup } f
 export const PERSONAL_INFO = {
   name: 'Mueez Ahmed',
   roleTitle: 'SE Student at FAST-NUCES Islamabad (2026 Intake · Ongoing)',
-  specialty: 'Web Development using AI',
-  tagline: 'Software Engineering Student at FAST-NUCES Islamabad · Web Development using AI',
+  specialty: 'Vibe Coder · Web Development using AI',
+  tagline: 'Vibe Coder & SE Student at FAST-NUCES Islamabad · Web Development using AI',
   email: 'abumueez2008@gmail.com',
   location: 'Rawalpindi & Islamabad, Pakistan',
   linkedin: 'https://www.linkedin.com/in/mueez-ahmed-359087429/',
@@ -14,7 +14,7 @@ export const PERSONAL_INFO = {
   youtubeName: 'MNAX Studios',
   youtubeHandle: '@mnaxstudios',
   youtubeUrl: 'https://www.youtube.com/@mnaxstudios',
-  bio: 'I am a current Software Engineering (SE) student at FAST-NUCES Islamabad (admitted 2026, study ongoing) focused on modern web development using AI. I create clean, mobile-responsive concept websites as personal web projects—exploring salons, clinics, gyms, and dining experiences—using structured engineering fundamentals and AI-assisted workflows.',
+  bio: 'I am a Vibe Coder and current Software Engineering (SE) student at FAST-NUCES Islamabad (admitted 2026, study ongoing). I enjoy building clean, mobile-responsive concept websites as personal web projects using AI-assisted workflows—exploring coding platforms, salons, clinics, gyms, and dining experiences.',
   avatarUrl: '/assets/aistudio/1794731321437_2c22fe2d.jpg',
   stats: [
     { label: 'Personal Web Projects', value: '7 Live' },
@@ -61,11 +61,11 @@ export const EDUCATION_DATA: EducationItem[] = [
     boardOrCampus: 'Islamabad Campus',
     label: 'Undergraduate · Current',
     description:
-      'Current Software Engineering (SE) student at FAST-NUCES Islamabad (took admission in 2026, study ongoing). Building core foundations in programming, software engineering, and web development using AI.',
+      'Current Software Engineering (SE) student at FAST-NUCES Islamabad (took admission in 2026, study ongoing). Learning programming fundamentals while building personal web projects through vibe coding and AI.',
     highlights: [
       'Current SE Student at FAST-NUCES Islamabad (2026 Intake)',
       'Undergraduate study currently ongoing',
-      'Applying software engineering concepts to personal web projects',
+      'Building personal web projects through vibe coding using AI',
     ],
   },
   {
@@ -107,18 +107,18 @@ export const EDUCATION_DATA: EducationItem[] = [
 export const EXPERIENCE_DATA: ExperienceItem[] = [
   {
     id: 'ai-web-dev',
-    role: 'Web Development using AI',
+    role: 'Vibe Coding & Web Development using AI',
     company: 'Personal Web Projects',
     location: 'Rawalpindi & Islamabad',
     period: 'Ongoing',
     description:
-      'Designing, building, and deploying clean, mobile-friendly concept websites as self-initiated projects using AI-assisted web development workflows.',
+      'Designing, building, and deploying clean, mobile-friendly concept websites as self-initiated projects through vibe coding and AI-assisted workflows.',
     achievements: [
       'Created and deployed 7 personal web projects on Netlify (Codexam, Obee’s Saloon, UJ’s Saloon, Chees O’Clock, Molvi on Snacks, The Dentist Clinic, and Vision Fitness).',
-      'Uses modern AI-assisted development tools alongside React, TypeScript, and Tailwind CSS for clean layout iteration and build quality.',
+      'Uses AI-assisted vibe coding alongside React, TypeScript, and Tailwind CSS for fast iteration and clean layouts.',
       'Focuses on responsive mobile design, clear visual hierarchy, and practical interactive flows.',
     ],
-    skillsUsed: ['Web Development using AI', 'React', 'TypeScript', 'Tailwind CSS', 'Netlify'],
+    skillsUsed: ['Vibe Coding', 'Web Development using AI', 'React', 'TypeScript', 'Tailwind CSS', 'Netlify'],
   },
 ];
 
@@ -211,13 +211,13 @@ export const WEB_PROJECTS: Project[] = [
 
 export const SKILLS_CATEGORIES: SkillGroup[] = [
   {
-    name: 'Web Development using AI',
-    subtitle: 'Core Engineering & AI Workflows',
+    name: 'Vibe Coding & Web Building using AI',
+    subtitle: 'AI Workflows & Prototyping',
     skills: [
-      { name: 'AI-Assisted Web Development', detail: 'Rapid prototyping, structured UI builds, and clean iteration using modern AI tools.' },
-      { name: 'React & TypeScript', detail: 'Component-driven interfaces with strict type safety and predictable state.' },
+      { name: 'Vibe Coding using AI', detail: 'Turning ideas into live, interactive websites rapidly using modern AI tools.' },
+      { name: 'React & TypeScript', detail: 'Building clean, component-driven web interfaces with AI-assisted iteration.' },
       { name: 'Tailwind CSS & Responsive UI', detail: 'Minimalist, accessible layouts tuned for both desktop and mobile screens.' },
-      { name: 'Software Engineering Foundations', detail: 'Developing core programming and problem-solving skills at FAST-NUCES.' },
+      { name: 'SE Student Foundations', detail: 'Developing core programming and problem-solving skills at FAST-NUCES Islamabad.' },
     ],
   },
   {

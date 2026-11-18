@@ -6,7 +6,7 @@ export const Footer: React.FC = () => {
     <footer className="bg-white border-t border-zinc-200 py-8 text-zinc-500">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
         <div className="text-zinc-700 font-medium">
-          Mueez Ahmed · SE Student at FAST-NUCES Islamabad
+          Mueez Ahmed · Vibe Coder &amp; SE Student at FAST-NUCES Islamabad
         </div>
 
         <div className="flex flex-wrap items-center gap-4">

@@ -63,7 +63,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => 
               {PERSONAL_INFO.name}
             </h1>
             <p className="text-sm font-medium text-blue-950">
-              SE Student at FAST-NUCES Islamabad · Web Development using AI
+              Vibe Coder · SE Student at FAST-NUCES Islamabad · Web Development using AI
             </p>
             <p className="text-xs text-zinc-500">{PERSONAL_INFO.location}</p>
 
