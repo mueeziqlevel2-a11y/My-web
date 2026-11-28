@@ -17,7 +17,7 @@ export const PERSONAL_INFO = {
   bio: 'I am a Vibe Coder and current Software Engineering (SE) student at FAST-NUCES Islamabad (admitted 2026, study ongoing). I enjoy building clean, mobile-responsive concept websites as personal web projects using AI-assisted workflows—exploring coding platforms, salons, clinics, gyms, and dining experiences.',
   avatarUrl: '/assets/aistudio/1794731321437_2c22fe2d.jpg',
   stats: [
-    { label: 'Personal Web Projects', value: '7 Live' },
+    { label: 'Live Web Projects', value: '8 Live' },
     { label: 'FAST-NUCES Islamabad', value: 'BS SE · Ongoing' },
     { label: 'FBISE ICS (APS)', value: '954 / 1100 (86.7%)' },
     { label: 'FBISE Matriculation', value: '924 / 1100 (84.0%)' },
@@ -114,11 +114,11 @@ export const EXPERIENCE_DATA: ExperienceItem[] = [
     description:
       'Designing, building, and deploying clean, mobile-friendly concept websites as self-initiated projects through vibe coding and AI-assisted workflows.',
     achievements: [
-      'Created and deployed 7 personal web projects on Netlify (Codexam, Obee’s Saloon, UJ’s Saloon, Chees O’Clock, Molvi on Snacks, The Dentist Clinic, and Vision Fitness).',
+      'Created and deployed 7 personal web projects on Netlify and built GearVault as a FAST-NUCES SE-B Group 08 university project on GitHub Pages.',
       'Uses AI-assisted vibe coding alongside React, TypeScript, and Tailwind CSS for fast iteration and clean layouts.',
       'Focuses on responsive mobile design, clear visual hierarchy, and practical interactive flows.',
     ],
-    skillsUsed: ['Vibe Coding', 'Web Development using AI', 'React', 'TypeScript', 'Tailwind CSS', 'Netlify'],
+    skillsUsed: ['Vibe Coding', 'Web Development using AI', 'React', 'TypeScript', 'Tailwind CSS', 'Netlify', 'GitHub Pages'],
   },
 ];
 
@@ -134,6 +134,18 @@ export const WEB_PROJECTS: Project[] = [
     features: ['Coding Exam Interface', 'Structured Assessment Flow', 'Responsive Layout', 'Live on Netlify'],
     liveUrl: 'https://codexam.netlify.app/',
     stats: 'Personal Project · Netlify',
+  },
+  {
+    id: 'gearvault',
+    title: 'GearVault',
+    category: 'University',
+    conceptType: 'University Project · SE-B Group 08',
+    description:
+      'A FAST-NUCES Software Engineering (SE-B, Group 08) university web project built to organize and showcase gear and equipment in a clean, structured vault interface.',
+    tags: ['University Project', 'FAST-NUCES SE-B', 'Group 08', 'GitHub Pages'],
+    features: ['FAST-NUCES SE-B Group 08', 'Structured Gear Catalog', 'Responsive Web UI', 'Live on GitHub Pages'],
+    liveUrl: 'https://mueeziqlevel2-a11y.github.io/SE-B_Group08_GearVault/',
+    stats: 'University Project · GitHub Pages',
   },
   {
     id: 'obees-saloon',
@@ -224,7 +236,7 @@ export const SKILLS_CATEGORIES: SkillGroup[] = [
     name: 'Deployment & Web Tooling',
     subtitle: 'Hosting & Build Workflow',
     skills: [
-      { name: 'Netlify & Railway Hosting', detail: 'Deploying and maintaining personal web projects on modern cloud platforms.' },
+      { name: 'Netlify & GitHub Pages', detail: 'Deploying and maintaining personal and university web projects on Netlify and GitHub Pages.' },
       { name: 'Git & GitHub', detail: 'Version control, structured commits, and organized project repositories.' },
       { name: 'UI Structure & Layout Clarity', detail: 'Turning concept ideas into clean, easy-to-navigate web interfaces.' },
       { name: 'Vite Build Optimization', detail: 'Fast bundle generation and clean asset management.' },

@@ -131,10 +131,10 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => 
             </div>
           </div>
 
-          {/* Personal Web Projects */}
+          {/* Web Projects */}
           <div className="space-y-3">
             <h2 className="font-display text-sm font-semibold text-zinc-900 border-b border-zinc-200 pb-1.5">
-              Personal Web Projects (Live Builds)
+              Web Projects (Personal &amp; University Builds)
             </h2>
             <div className="grid sm:grid-cols-2 gap-2.5 text-xs">
               {WEB_PROJECTS.map((proj) => (

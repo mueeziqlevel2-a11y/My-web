@@ -1,7 +1,7 @@
 export interface Project {
   id: string;
   title: string;
-  category: 'Coding' | 'Salon' | 'Clinic' | 'Gym' | 'Restaurant' | 'All';
+  category: 'Coding' | 'University' | 'Salon' | 'Clinic' | 'Gym' | 'Restaurant' | 'All';
   description: string;
   conceptType: string;
   tags: string[];

@@ -8,7 +8,7 @@ export const ExperienceProjects: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [activeModalProject, setActiveModalProject] = useState<Project | null>(null);
 
-  const categories = ['All', 'Coding', 'Salon', 'Clinic', 'Gym', 'Restaurant'];
+  const categories = ['All', 'Coding', 'University', 'Salon', 'Clinic', 'Gym', 'Restaurant'];
 
   const filteredProjects =
     selectedCategory === 'All'
@@ -36,7 +36,7 @@ export const ExperienceProjects: React.FC = () => {
               Web Projects &amp; Live Builds
             </h2>
             <p className="text-sm sm:text-base text-zinc-600 leading-relaxed">
-              Seven original concept websites I created and deployed as personal projects—exploring custom animated logos, responsive layouts, and interactive UI flows.
+              Eight live websites spanning personal concept projects built using AI and my FAST-NUCES university project—featuring custom animated logos, responsive layouts, and interactive UI flows.
             </p>
           </div>
 

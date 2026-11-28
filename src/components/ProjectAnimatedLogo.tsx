@@ -103,6 +103,72 @@ export const ProjectAnimatedLogo: React.FC<ProjectAnimatedLogoProps> = ({
         </div>
       );
 
+    case 'gearvault':
+      return (
+        <div
+          className={`${sizeClass} relative flex flex-col items-center justify-center bg-[#14181F] text-slate-100 select-none overflow-hidden`}
+        >
+          <svg
+            viewBox="0 0 220 120"
+            className="w-48 sm:w-52 h-auto"
+            aria-label="GearVault university project animated logo"
+          >
+            {/* Outer Precision Gear Ring */}
+            <motion.circle
+              cx="110"
+              cy="45"
+              r="25"
+              fill="none"
+              stroke="#F59E0B"
+              strokeWidth="3"
+              strokeDasharray="6 5"
+              animate={prefersReducedMotion ? {} : { rotate: 360 }}
+              transition={{ duration: 16, repeat: Infinity, ease: 'linear' }}
+              style={{ transformOrigin: '110px 45px' }}
+            />
+
+            {/* Inner Vault Dial */}
+            <circle cx="110" cy="45" r="18" fill="#1E2430" stroke="#475569" strokeWidth="1.5" />
+
+            {/* Vault Lock Handle */}
+            <motion.g
+              animate={prefersReducedMotion ? {} : { rotate: [0, 45, 0] }}
+              transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+              style={{ transformOrigin: '110px 45px' }}
+            >
+              <line x1="110" y1="34" x2="110" y2="56" stroke="#E2E8F0" strokeWidth="1.8" strokeLinecap="round" />
+              <line x1="99" y1="45" x2="121" y2="45" stroke="#E2E8F0" strokeWidth="1.8" strokeLinecap="round" />
+              <circle cx="110" cy="45" r="4" fill="#F59E0B" />
+            </motion.g>
+
+            {/* Wordmark */}
+            <text
+              x="110"
+              y="95"
+              textAnchor="middle"
+              className="font-display"
+              fill="#F8FAFC"
+              fontSize="14"
+              fontWeight="700"
+              letterSpacing="3.5"
+            >
+              GEARVAULT
+            </text>
+            <text
+              x="110"
+              y="109"
+              textAnchor="middle"
+              fill="#FBBF24"
+              fontSize="7.2"
+              fontWeight="600"
+              letterSpacing="2.4"
+            >
+              FAST-NUCES · SE-B GROUP 08
+            </text>
+          </svg>
+        </div>
+      );
+
     case 'obees-saloon':
       return (
         <div
