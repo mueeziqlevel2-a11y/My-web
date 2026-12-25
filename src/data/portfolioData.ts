@@ -17,7 +17,7 @@ export const PERSONAL_INFO = {
   bio: 'I am a Vibe Coder and current Software Engineering (SE) student at FAST-NUCES Islamabad (admitted 2026, study ongoing). I enjoy building clean, mobile-responsive concept websites as personal web projects using AI-assisted workflows—exploring coding platforms, salons, clinics, gyms, and dining experiences.',
   avatarUrl: '/assets/aistudio/1794731321437_2c22fe2d.jpg',
   stats: [
-    { label: 'Live Web Projects', value: '8 Live' },
+    { label: 'Live Web Projects', value: '10 Live' },
     { label: 'FAST-NUCES Islamabad', value: 'BS SE · Ongoing' },
     { label: 'FBISE ICS (APS)', value: '954 / 1100 (86.7%)' },
     { label: 'FBISE Matriculation', value: '924 / 1100 (84.0%)' },
@@ -114,7 +114,7 @@ export const EXPERIENCE_DATA: ExperienceItem[] = [
     description:
       'Designing, building, and deploying clean, mobile-friendly concept websites as self-initiated projects through vibe coding and AI-assisted workflows.',
     achievements: [
-      'Created and deployed 7 personal web projects on Netlify and built GearVault as a FAST-NUCES SE-B Group 08 university project on GitHub Pages.',
+      'Created and deployed 9 personal web projects on Netlify and built GearVault as a FAST-NUCES SE-B Group 08 university project on GitHub Pages.',
       'Uses AI-assisted vibe coding alongside React, TypeScript, and Tailwind CSS for fast iteration and clean layouts.',
       'Focuses on responsive mobile design, clear visual hierarchy, and practical interactive flows.',
     ],
@@ -123,6 +123,30 @@ export const EXPERIENCE_DATA: ExperienceItem[] = [
 ];
 
 export const WEB_PROJECTS: Project[] = [
+  {
+    id: 'mnaaa',
+    title: 'MNAAA',
+    category: 'Studio',
+    conceptType: 'Fresh Personal Build',
+    description:
+      'A fresh personal website I created and deployed on Netlify through vibe coding using AI, featuring a clean layout and smooth mobile responsiveness.',
+    tags: ['Web Development using AI', 'Vibe Coding', 'Fresh Build', 'Netlify'],
+    features: ['Fresh Personal Build', 'Clean Minimal UI', 'Mobile Responsive', 'Live on Netlify'],
+    liveUrl: 'https://mnaaa.netlify.app/',
+    stats: 'Personal Project · Netlify',
+  },
+  {
+    id: 'mnastudio',
+    title: 'MNA Studio',
+    category: 'Studio',
+    conceptType: 'Fresh Personal Build · Studio',
+    description:
+      'A fresh personal studio website deployed on Netlify built using AI-assisted workflows, designed as a focused showcase for creative web work.',
+    tags: ['Web Development using AI', 'Vibe Coding', 'Fresh Build', 'Netlify'],
+    features: ['Fresh Personal Build', 'MNA Studio Showcase', 'Responsive Layout', 'Live on Netlify'],
+    liveUrl: 'https://mnastudio.netlify.app/',
+    stats: 'Personal Project · Netlify',
+  },
   {
     id: 'codexam',
     title: 'Codexam',

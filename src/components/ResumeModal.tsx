@@ -27,27 +27,27 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/60 backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto"
       onClick={onClose}
     >
       <div
-        className="bg-white border border-zinc-200 rounded-2xl max-w-3xl w-full my-8 overflow-hidden shadow-xl text-zinc-900 print:border-none print:shadow-none print:my-0"
+        className="bg-white border border-white/15 rounded-2xl max-w-3xl w-full my-8 overflow-hidden shadow-2xl text-zinc-900 print:border-none print:shadow-none print:my-0"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Toolbar */}
-        <div className="bg-[#FAFAFA] px-6 py-4 border-b border-zinc-200 flex items-center justify-between print:hidden">
-          <span className="text-xs font-medium text-zinc-600">Curriculum Vitae</span>
+        <div className="bg-[#0e1017] px-6 py-4 border-b border-white/10 flex items-center justify-between print:hidden">
+          <span className="text-xs font-medium text-zinc-300">Curriculum Vitae</span>
           <div className="flex items-center gap-2">
             <button
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium rounded-lg transition-colors cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Print / Save PDF</span>
             </button>
             <button
               onClick={onClose}
-              className="p-1.5 text-zinc-500 hover:text-zinc-900 rounded-lg hover:bg-zinc-200/60 transition-colors cursor-pointer"
+              className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
               aria-label="Close resume"
             >
               <X className="w-5 h-5" />

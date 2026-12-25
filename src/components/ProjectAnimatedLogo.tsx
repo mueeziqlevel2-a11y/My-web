@@ -15,6 +15,165 @@ export const ProjectAnimatedLogo: React.FC<ProjectAnimatedLogoProps> = ({
   const sizeClass = compact ? 'h-full w-full' : 'h-full w-full';
 
   switch (projectId) {
+    case 'mnaaa':
+      return (
+        <div
+          className={`${sizeClass} relative flex flex-col items-center justify-center bg-[#F4F5F7] text-slate-900 select-none overflow-hidden`}
+        >
+          <svg
+            viewBox="0 0 220 120"
+            className="w-48 sm:w-52 h-auto"
+            aria-label="MNAAA animated logo"
+          >
+            {/* Outer Architectural Diamond */}
+            <motion.polygon
+              points="110,16 138,44 110,72 82,44"
+              fill="none"
+              stroke="#CBD5E1"
+              strokeWidth="1.4"
+              animate={prefersReducedMotion ? {} : { scale: [0.95, 1.05, 0.95], opacity: [0.55, 1, 0.55] }}
+              transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+              style={{ transformOrigin: '110px 44px' }}
+            />
+
+            {/* Layered Geometric Apex Monogram */}
+            <motion.path
+              d="M92 58 L110 26 L128 58"
+              fill="none"
+              stroke="#0F172A"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              animate={prefersReducedMotion ? {} : { y: [1.5, -1.5, 1.5] }}
+              transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+            />
+            <motion.path
+              d="M100 58 L110 40 L120 58"
+              fill="none"
+              stroke="#1E3A8A"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              animate={prefersReducedMotion ? {} : { y: [-1, 1.5, -1], opacity: [0.65, 1, 0.65] }}
+              transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+            />
+
+            {/* Animated Base Horizon Line */}
+            <motion.line
+              x1="88"
+              y1="62"
+              x2="132"
+              y2="62"
+              stroke="#1E3A8A"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              animate={prefersReducedMotion ? {} : { scaleX: [0.65, 1, 0.65] }}
+              transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+              style={{ transformOrigin: '110px 62px' }}
+            />
+
+            {/* Wordmark */}
+            <text
+              x="110"
+              y="95"
+              textAnchor="middle"
+              className="font-display"
+              fill="#0F172A"
+              fontSize="14.5"
+              fontWeight="700"
+              letterSpacing="5"
+            >
+              MNAAA
+            </text>
+            <text
+              x="110"
+              y="109"
+              textAnchor="middle"
+              fill="#1E3A8A"
+              fontSize="7.5"
+              fontWeight="600"
+              letterSpacing="3"
+            >
+              FRESH WEB BUILD
+            </text>
+          </svg>
+        </div>
+      );
+
+    case 'mnastudio':
+      return (
+        <div
+          className={`${sizeClass} relative flex flex-col items-center justify-center bg-[#0E1015] text-slate-100 select-none overflow-hidden`}
+        >
+          <svg
+            viewBox="0 0 220 120"
+            className="w-48 sm:w-52 h-auto"
+            aria-label="MNA Studio animated logo"
+          >
+            {/* Studio Viewfinder Corner Brackets */}
+            <motion.g
+              animate={prefersReducedMotion ? {} : { scale: [0.96, 1.04, 0.96], opacity: [0.6, 1, 0.6] }}
+              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+              style={{ transformOrigin: '110px 45px' }}
+            >
+              <path d="M84 31 L84 22 L93 22" fill="none" stroke="#818CF8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M127 22 L136 22 L136 31" fill="none" stroke="#818CF8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M84 59 L84 68 L93 68" fill="none" stroke="#818CF8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M127 68 L136 68 L136 59" fill="none" stroke="#818CF8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </motion.g>
+
+            {/* Minimalist M Monogram */}
+            <motion.path
+              d="M94 56 L94 34 L110 49 L126 34 L126 56"
+              fill="none"
+              stroke="#F8FAFC"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeDasharray="96"
+              animate={prefersReducedMotion ? {} : { strokeDashoffset: [96, 0, 0] }}
+              transition={{ duration: 3.6, repeat: Infinity, repeatDelay: 1.4, ease: 'easeInOut' }}
+            />
+
+            {/* Subtle Center Studio Dot */}
+            <motion.circle
+              cx="110"
+              cy="34"
+              r="2.4"
+              fill="#818CF8"
+              animate={prefersReducedMotion ? {} : { scale: [0.7, 1.25, 0.7], opacity: [0.55, 1, 0.55] }}
+              transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+              style={{ transformOrigin: '110px 34px' }}
+            />
+
+            {/* Wordmark */}
+            <text
+              x="110"
+              y="95"
+              textAnchor="middle"
+              className="font-display"
+              fill="#F8FAFC"
+              fontSize="14"
+              fontWeight="700"
+              letterSpacing="3.8"
+            >
+              MNA STUDIO
+            </text>
+            <text
+              x="110"
+              y="109"
+              textAnchor="middle"
+              fill="#A5B4FC"
+              fontSize="7.3"
+              fontWeight="600"
+              letterSpacing="2.8"
+            >
+              CREATIVE &amp; WEB STUDIO
+            </text>
+          </svg>
+        </div>
+      );
+
     case 'codexam':
       return (
         <div
