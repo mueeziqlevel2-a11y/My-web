@@ -1,198 +1,332 @@
-import React, { useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowDownRight, ArrowUpRight, Clock, MapPin } from 'lucide-react';
+import portraitRiso from '../assets/images/mueez_riso_hero_1798302754113.jpg';
+import portraitHd from '../assets/images/mueez_jacket_hd_1798301890016.jpg';
+import portraitXray from '../assets/images/mueez_jacket_xray_1798301890695.jpg';
 import { PERSONAL_INFO } from '../data/portfolioData';
-import { ArrowUpRight, FileText, Mail } from 'lucide-react';
-import { HeroScene3D } from './HeroScene3D';
-import { TiltCard } from './TiltCard';
+import { MagneticButton } from './MagneticButton';
+import { PopText } from './PopText';
+import { useSound } from '../context/SoundContext';
 
-interface HeroProps {
-  onOpenResume: () => void;
+function formatPktTime(): string {
+  try {
+    return new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Karachi',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    }).format(new Date());
+  } catch {
+    return '--:--:--';
+  }
 }
 
-export const Hero: React.FC<HeroProps> = ({ onOpenResume }) => {
-  const [imgError, setImgError] = useState(false);
-  const prefersReducedMotion = useReducedMotion();
+type PortraitMode = 'riso' | 'hd' | 'xray';
 
-  const ease = [0.16, 1, 0.3, 1] as const;
+export const Hero: React.FC = () => {
+  const { playClick } = useSound();
+  const [pktTime, setPktTime] = useState(formatPktTime);
+  const [mode, setMode] = useState<PortraitMode>('riso');
+  const [hovering, setHovering] = useState(false);
+  const [spot, setSpot] = useState({ x: 50, y: 45 });
+  const frameRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setPktTime(formatPktTime()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const updateSpot = (clientX: number, clientY: number) => {
+    const rect = frameRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const x = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
+    setSpot({ x, y });
+  };
+
+  const baseSrc = mode === 'hd' ? portraitHd : mode === 'xray' ? portraitXray : portraitRiso;
+  const hoverOverlaySrc = mode === 'riso' ? portraitHd : mode === 'hd' ? portraitXray : portraitRiso;
 
   return (
     <section
-      id="about"
-      className="relative overflow-hidden pt-24 pb-12 sm:pt-28 sm:pb-16 md:pt-36 md:pb-20 bg-[#f6f5f1]"
+      id="hero"
+      className="relative overflow-hidden bg-[#F2EFE9] dark:bg-[#0B0B0B] border-b-[3px] border-[#111111] dark:border-[#F2EFE9] transition-colors"
     >
-      {/* Full-bleed Interactive Three.js 3D Gallery Backdrop */}
-      <HeroScene3D />
+      {/* Subtle geometric grid backdrop */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.38] dark:opacity-[0.22]"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(17,17,17,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(17,17,17,0.08) 1px, transparent 1px)',
+          backgroundSize: '48px 48px',
+        }}
+      />
 
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Split-Screen Hero */}
-        <div className="grid lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-center">
-          {/* Left Column: High-Contrast Typography Hierarchy */}
-          <div className="lg:col-span-7 space-y-5 sm:space-y-6">
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease }}
-              className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-zinc-600"
-            >
-              <span className="text-blue-800 font-semibold">{PERSONAL_INFO.roleTitle}</span>
-              <span aria-hidden="true" className="text-zinc-400">·</span>
-              <span>{PERSONAL_INFO.specialty}</span>
-              <span aria-hidden="true" className="text-zinc-400">·</span>
+      <div className="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-12 sm:pb-16">
+        {/* Top meta bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-6 mb-8 border-b-2 border-[#111111]/20 dark:border-[#F2EFE9]/20 font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em]">
+          <div className="inline-flex items-center gap-2 text-[#111111] dark:text-[#F2EFE9]">
+            <span className="px-2 py-0.5 bg-[#FF4D00] text-[#F2EFE9] border border-[#111111]">01</span>
+            <span>{PERSONAL_INFO.title}</span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4 text-[#111111]/80 dark:text-[#F2EFE9]/80">
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5 text-[#FF4D00]" />
               <span>{PERSONAL_INFO.location}</span>
-            </motion.div>
+            </span>
+            <span className="inline-flex items-center gap-1.5 tabular-nums">
+              <Clock className="w-3.5 h-3.5 text-[#FF4D00]" />
+              <span>{pktTime} PKT</span>
+            </span>
+          </div>
+        </div>
 
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.06, ease }}
-              className="space-y-2.5 sm:space-y-3"
-            >
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-[4rem] font-extrabold text-[#0e1015] tracking-tight leading-[1.03] text-balance">
-                {PERSONAL_INFO.name}
+        {/* Main Hero Split */}
+        <div className="grid lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+          {/* Left Typographic Column */}
+          <div className="lg:col-span-7 space-y-6 sm:space-y-7">
+            <div className="select-none pt-2">
+              <h1 className="font-display text-[clamp(3.15rem,11vw,8.8rem)] leading-[0.88] tracking-[-0.04em] uppercase">
+                <span className="block text-[#111111] dark:text-[#F2EFE9]">
+                  <PopText text="MUEEZ" sound />
+                </span>
+                <span className="block hero-outline-text mt-1">
+                  <PopText text="AHMED" sound />
+                </span>
               </h1>
-              <p className="text-base sm:text-xl font-medium text-blue-900 text-balance">
-                Vibe Coder · SE Student at FAST-NUCES Islamabad
-              </p>
-            </motion.div>
+            </div>
 
-            <motion.p
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.14, ease }}
-              className="text-sm sm:text-base text-zinc-700 leading-relaxed max-w-xl"
-            >
-              {PERSONAL_INFO.bio}
-            </motion.p>
+            <p className="max-w-xl text-base sm:text-lg md:text-xl font-medium text-[#111111]/85 dark:text-[#F2EFE9]/85 leading-relaxed">
+              {PERSONAL_INFO.tagline}
+            </p>
 
-            {/* Primary & Secondary Actions (mobile-friendly full-height touch targets) */}
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.22, ease }}
-              className="flex flex-wrap items-center gap-3 pt-1"
-            >
-              <a
-                href="#projects"
-                className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#0e1015] hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0"
+            {/* Primary Actions */}
+            <div className="flex flex-wrap items-center gap-4 pt-1">
+              <MagneticButton
+                href="#work"
+                className="min-h-[50px] inline-flex items-center gap-2 px-6 sm:px-7 py-3 bg-[#D4FF3F] hover:bg-[#FF4D00] text-[#111111] hover:text-[#F2EFE9] font-display text-xs sm:text-sm uppercase tracking-[0.08em] border-[3px] border-[#111111] dark:border-[#F2EFE9] riso-shadow transition-colors whitespace-nowrap"
               >
                 <span>View Selected Work</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </a>
+                <ArrowDownRight className="w-4 h-4" />
+              </MagneticButton>
 
-              <button
-                onClick={onOpenResume}
-                className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-white hover:bg-zinc-100 border border-zinc-300 text-[#0e1015] text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <FileText className="w-4 h-4 text-blue-800" />
-                <span>View Resume</span>
-              </button>
-
-              <a
+              <MagneticButton
                 href="#contact"
-                className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2.5 text-sm font-medium text-zinc-700 hover:text-[#0e1015] underline-offset-4 hover:underline transition-colors whitespace-nowrap shrink-0"
+                className="min-h-[50px] inline-flex items-center gap-2 px-6 sm:px-7 py-3 bg-[#111111] dark:bg-[#F2EFE9] hover:bg-[#FF4D00] dark:hover:bg-[#FF4D00] text-[#F2EFE9] dark:text-[#111111] dark:hover:text-[#F2EFE9] font-display text-xs sm:text-sm uppercase tracking-[0.08em] border-[3px] border-[#111111] dark:border-[#F2EFE9] riso-shadow-orange transition-colors whitespace-nowrap"
               >
-                <Mail className="w-4 h-4" />
                 <span>Get in Touch</span>
-              </a>
-            </motion.div>
+                <ArrowUpRight className="w-4 h-4" />
+              </MagneticButton>
+            </div>
 
-            {/* Clean Unboxed Social Links */}
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.55, delay: 0.3, ease }}
-              className="pt-5 border-t border-zinc-300/80 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-zinc-600"
-            >
-              <a
-                href={PERSONAL_INFO.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-[#0e1015] hover:text-blue-700 underline-offset-4 hover:underline transition-colors"
-              >
-                LinkedIn
-              </a>
-              <span aria-hidden="true" className="text-zinc-400">·</span>
+            {/* Direct social links line */}
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#111111]/75 dark:text-[#F2EFE9]/75">
               <a
                 href={PERSONAL_INFO.youtubeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-[#0e1015] hover:text-blue-700 underline-offset-4 hover:underline transition-colors"
+                onClick={playClick}
+                className="underline decoration-2 underline-offset-4 hover:text-[#FF4D00] transition-colors"
               >
-                YouTube ({PERSONAL_INFO.youtubeHandle})
+                YouTube @mnaxstudios
               </a>
-              <span aria-hidden="true" className="text-zinc-400">·</span>
+              <span aria-hidden="true">·</span>
+              <a
+                href={PERSONAL_INFO.zunkTownUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={playClick}
+                className="underline decoration-2 underline-offset-4 hover:text-[#FF4D00] transition-colors"
+              >
+                YouTube @ZunkTown
+              </a>
+              <span aria-hidden="true">·</span>
               <a
                 href={PERSONAL_INFO.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-[#0e1015] hover:text-blue-700 underline-offset-4 hover:underline transition-colors"
+                onClick={playClick}
+                className="underline decoration-2 underline-offset-4 hover:text-[#FF4D00] transition-colors"
               >
-                Instagram (@{PERSONAL_INFO.instagramHandle})
+                Instagram @mnaxstudios
               </a>
-              <span aria-hidden="true" className="text-zinc-400">·</span>
+              <span aria-hidden="true">·</span>
               <a
-                href={`mailto:${PERSONAL_INFO.email}`}
-                className="font-mono text-[#0e1015] hover:text-blue-700 underline-offset-4 hover:underline transition-colors break-all"
+                href={PERSONAL_INFO.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={playClick}
+                className="underline decoration-2 underline-offset-4 hover:text-[#FF4D00] transition-colors"
               >
-                {PERSONAL_INFO.email}
+                LinkedIn
               </a>
-            </motion.div>
+            </div>
           </div>
 
-          {/* Right Column: Interactive 3D Tilt Studio Portrait */}
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.12, ease }}
-            className="lg:col-span-5"
-          >
-            <div className="mx-auto max-w-[340px] sm:max-w-sm lg:max-w-none">
-              <TiltCard
-                maxTilt={8}
-                glareColor="rgba(255, 255, 255, 0.28)"
-                className="rounded-2xl border border-[#0e1015]/15 bg-white shadow-xl shadow-zinc-900/10"
+          {/* Right Column: Iconic 3-Tone Risograph Screenprint Portrait with Orbital Rings */}
+          <div className="lg:col-span-5 flex flex-col items-center lg:items-end">
+            <div className="relative w-full max-w-[340px] sm:max-w-[400px] mx-auto lg:mx-0">
+              {/* Subtle orbital geometric rings behind portrait */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 420 420"
+                className="pointer-events-none absolute -top-6 -left-6 sm:-top-8 sm:-left-10 w-[112%] h-[112%] z-0 opacity-70 animate-slow-spin hidden sm:block"
               >
-                <div className="aspect-[4/4.4] rounded-2xl overflow-hidden bg-zinc-200">
-                  {!imgError ? (
-                    <img
-                      src={PERSONAL_INFO.avatarUrl}
-                      alt="Mueez Ahmed — SE Student at FAST-NUCES Islamabad"
-                      referrerPolicy="no-referrer"
-                      onError={() => setImgError(true)}
-                      className="w-full h-full object-cover object-top"
+                <ellipse
+                  cx="210"
+                  cy="210"
+                  rx="185"
+                  ry="95"
+                  fill="none"
+                  stroke="#FF4D00"
+                  strokeWidth="1.2"
+                  strokeDasharray="6 6"
+                  transform="rotate(-24 210 210)"
+                />
+                <ellipse
+                  cx="210"
+                  cy="210"
+                  rx="170"
+                  ry="120"
+                  fill="none"
+                  stroke="#D4FF3F"
+                  strokeWidth="1.2"
+                  transform="rotate(32 210 210)"
+                />
+                <circle cx="378" cy="150" r="5" fill="#D4FF3F" />
+                <circle cx="48" cy="240" r="4" fill="#FF4D00" />
+              </svg>
+
+              {/* Rotating circular stamp badge */}
+              <div
+                aria-hidden="true"
+                className="absolute -bottom-4 left-1 sm:-bottom-7 sm:-left-10 z-20 w-20 h-20 sm:w-28 sm:h-28 pointer-events-none"
+              >
+                <svg viewBox="0 0 120 120" className="w-full h-full animate-slow-spin">
+                  <defs>
+                    <path
+                      id="stampPath"
+                      d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0"
                     />
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center bg-zinc-100 text-zinc-500 p-6 text-center">
-                      <span className="font-display text-3xl font-bold text-[#0e1015]">MA</span>
-                      <span className="text-xs mt-1">Mueez Ahmed</span>
-                    </div>
-                  )}
+                  </defs>
+                  <circle
+                    cx="60"
+                    cy="60"
+                    r="56"
+                    fill="#D4FF3F"
+                    stroke="#111111"
+                    strokeWidth="3"
+                  />
+                  <text
+                    fill="#111111"
+                    fontSize="10.2"
+                    fontWeight="700"
+                    fontFamily="JetBrains Mono, monospace"
+                    letterSpacing="1.6"
+                  >
+                    <textPath href="#stampPath">
+                      FAST-NUCES • SE &apos;26 • VIBE CODER •{' '}
+                    </textPath>
+                  </text>
+                </svg>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="h-6 w-6 bg-[#FF4D00] border-2 border-[#111111] rounded-full flex items-center justify-center text-[9px] font-display text-white">
+                    ↗
+                  </span>
                 </div>
-              </TiltCard>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-600">
-                <span className="text-[#0e1015] font-semibold">Mueez Ahmed</span>
-                <span>FAST-NUCES Islamabad · 2026 Intake (Ongoing)</span>
+              </div>
+
+              {/* Clean label above portrait */}
+              <div className="relative z-10 mb-2 flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#111111]/70 dark:text-[#F2EFE9]/60">
+                <span>RISOGRAPH / MA-01</span>
+                <span className="text-[#FF4D00]">
+                  {mode === 'riso' ? 'POSTERISED' : mode === 'hd' ? 'HD STUDIO' : 'X-RAY'}
+                </span>
+              </div>
+
+              {/* Seamless Portrait Stage */}
+              <div
+                ref={frameRef}
+                data-cursor="xray"
+                onPointerEnter={() => setHovering(true)}
+                onPointerLeave={() => setHovering(false)}
+                onPointerMove={(e) => updateSpot(e.clientX, e.clientY)}
+                className="relative z-10 aspect-[3/4] w-full overflow-hidden border-[3px] border-[#111111] dark:border-[#F2EFE9]/80 bg-[#0F0F0F] riso-shadow-lg select-none"
+              >
+                <img
+                  src={baseSrc}
+                  alt="Mueez Ahmed stylized Risograph portrait"
+                  referrerPolicy="no-referrer"
+                  className="absolute inset-0 h-full w-full object-cover object-top"
+                />
+
+                {/* Smooth cursor spotlight lens peeking into alternate mode */}
+                <img
+                  src={hoverOverlaySrc}
+                  alt=""
+                  aria-hidden="true"
+                  referrerPolicy="no-referrer"
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top transition-[clip-path] duration-150 ease-out"
+                  style={{
+                    clipPath: hovering
+                      ? `circle(110px at ${spot.x}% ${spot.y}%)`
+                      : 'circle(0px at 50% 50%)',
+                  }}
+                />
+              </div>
+
+              {/* Sleek 3-mode portrait switcher */}
+              <div className="relative z-10 mt-4 flex items-center justify-end gap-2">
+                {(
+                  [
+                    { id: 'riso', label: 'Riso' },
+                    { id: 'hd', label: 'HD' },
+                    { id: 'xray', label: 'X-Ray' },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      playClick();
+                      setMode(item.id);
+                    }}
+                    className={`min-h-[34px] px-3 py-1 border-2 border-[#111111] dark:border-[#F2EFE9] font-mono text-[10px] font-bold uppercase tracking-[0.1em] transition-colors cursor-pointer ${
+                      mode === item.id
+                        ? 'bg-[#FF4D00] text-[#F2EFE9]'
+                        : 'bg-white dark:bg-[#1A1A1A] text-[#111111] dark:text-[#F2EFE9] hover:bg-[#D4FF3F] hover:text-[#111111]'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
+      </div>
 
-        {/* Full-Width 4-Column Key Metrics Strip */}
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.34, ease }}
-          className="mt-12 sm:mt-14 pt-7 pb-7 border-y border-zinc-300/80 grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-8"
-        >
-          {PERSONAL_INFO.stats.map((stat) => (
-            <div key={stat.label} className="space-y-1">
-              <div className="font-display text-lg sm:text-2xl font-bold text-[#0e1015] tabular-nums">
+      {/* Full-width Proof Strip */}
+      <div className="relative z-10 border-t-[3px] border-[#111111] dark:border-[#F2EFE9] bg-[#111111] dark:bg-[#161616] text-[#F2EFE9]">
+        <div className="max-w-[1400px] mx-auto grid grid-cols-2 lg:grid-cols-4 divide-x-2 divide-y-2 lg:divide-y-0 divide-[#F2EFE9]/20">
+          {PERSONAL_INFO.stats.map((stat, idx) => (
+            <div key={stat.label} className="px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-1">
+              <div
+                className={`font-display text-lg sm:text-2xl tracking-tight tabular-nums ${
+                  idx % 2 === 0 ? 'text-[#D4FF3F]' : 'text-[#FF4D00]'
+                }`}
+              >
                 {stat.value}
               </div>
-              <div className="text-xs text-zinc-600">{stat.label}</div>
+              <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#F2EFE9]/75">
+                {stat.label}
+              </div>
             </div>
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   );

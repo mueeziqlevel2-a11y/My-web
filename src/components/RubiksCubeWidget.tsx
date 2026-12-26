@@ -1,236 +1,275 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { RefreshCw, Check, Play, RotateCcw, Pause } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Shuffle, Wand2, Timer, RotateCcw, Play, Pause } from 'lucide-react';
 import { RubiksCube3D, RubiksCube3DHandle } from './RubiksCube3D';
 import { MotionReveal } from './MotionReveal';
+import { PopText } from './PopText';
+import { useSound } from '../context/SoundContext';
 
-const QUICK_MOVES = ['R', "R'", 'U', "U'", 'F', "F'", 'L', "L'"];
-const SCRAMBLE_POOL = ['R', "R'", 'L', "L'", 'U', "U'", 'D', "D'", 'F', "F'", 'B', "B'", 'R2', 'U2', 'F2'];
+const SLICE_MOVES = ['R', "R'", 'U', "U'", 'F', "F'", 'L', "L'", 'D', 'B'] as const;
+const SCRAMBLE_POOL = ['R', "R'", 'U', "U'", 'F', "F'", 'L', "L'", 'D', "D'", 'B', "B'"] as const;
+
+function invertMove(move: string): string {
+  if (move.endsWith("'")) return move.slice(0, -1);
+  if (move.endsWith('2')) return move;
+  return `${move}'`;
+}
+
+function formatTimer(ms: number): string {
+  const mins = Math.floor(ms / 60000);
+  const secs = Math.floor((ms % 60000) / 1000);
+  const cs = Math.floor((ms % 1000) / 10);
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+}
 
 export const RubiksCubeWidget: React.FC = () => {
   const cubeRef = useRef<RubiksCube3DHandle | null>(null);
-  const [scrambleSequence, setScrambleSequence] = useState<string>('');
-  const [activeTab, setActiveTab] = useState<'cube' | 'timer'>('cube');
-  const [autoRotate, setAutoRotate] = useState(true);
-  const [isAnimating, setIsAnimating] = useState(false);
+  const { playClick, playCubeTurn, playSuccess } = useSound();
 
+  const [autoRotate, setAutoRotate] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [history, setHistory] = useState<string[]>([]);
+  const [moveCount, setMoveCount] = useState(0);
+  const [statusLabel, setStatusLabel] = useState('Solved · Ready');
+
+  // Speedcubing Timer
   const [timerRunning, setTimerRunning] = useState(false);
-  const [timeMs, setTimeMs] = useState(0);
-  const [solvesHistory, setSolvesHistory] = useState<number[]>([18.42, 16.85, 15.2, 14.9]);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [elapsedMs, setElapsedMs] = useState(0);
+  const timerStartRef = useRef(0);
+  const baseElapsedRef = useRef(0);
+  const solvingFlagRef = useRef(false);
 
   useEffect(() => {
-    if (timerRunning) {
-      const startTime = Date.now() - timeMs;
-      timerRef.current = setInterval(() => {
-        setTimeMs(Date.now() - startTime);
-      }, 10);
-    } else if (timerRef.current) {
-      clearInterval(timerRef.current);
-    }
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
+    if (!timerRunning) return;
+    timerStartRef.current = performance.now();
+    const id = window.setInterval(() => {
+      setElapsedMs(baseElapsedRef.current + (performance.now() - timerStartRef.current));
+    }, 33);
+    return () => window.clearInterval(id);
   }, [timerRunning]);
 
-  const toggleTimer = () => {
-    if (timerRunning) {
-      setTimerRunning(false);
-      if (timeMs > 0) {
-        setSolvesHistory((prev) => [timeMs / 1000, ...prev].slice(0, 8));
+  const handleBusyChange = (nextBusy: boolean) => {
+    setBusy(nextBusy);
+    if (!nextBusy && solvingFlagRef.current) {
+      solvingFlagRef.current = false;
+      setHistory([]);
+      setStatusLabel('Solved!');
+      if (timerRunning) {
+        setTimerRunning(false);
       }
+      playSuccess();
+    }
+  };
+
+  const handleMove = (move: string) => {
+    if (busy) return;
+    playCubeTurn();
+    cubeRef.current?.executeMove(move);
+    setHistory((prev) => [...prev, move]);
+    setMoveCount((c) => c + 1);
+    setStatusLabel(`Turned ${move}`);
+  };
+
+  const handleScramble = () => {
+    if (busy) return;
+    playClick();
+    const moves: string[] = [];
+    let lastAxis = '';
+    for (let i = 0; i < 12; i++) {
+      let candidate: string;
+      do {
+        candidate = SCRAMBLE_POOL[Math.floor(Math.random() * SCRAMBLE_POOL.length)];
+      } while (candidate[0] === lastAxis);
+      lastAxis = candidate[0];
+      moves.push(candidate);
+    }
+    setAutoRotate(false);
+    setHistory((prev) => [...prev, ...moves]);
+    setMoveCount((c) => c + moves.length);
+    setStatusLabel(`Scrambled (${moves.length} moves)`);
+    cubeRef.current?.scramble(moves);
+  };
+
+  const handleSolve = () => {
+    if (busy || history.length === 0) return;
+    playClick();
+    const inverse = [...history].reverse().map(invertMove);
+    solvingFlagRef.current = true;
+    setStatusLabel(`Solving (${inverse.length} steps)...`);
+    cubeRef.current?.solveMoves(inverse);
+  };
+
+  const handleReset = () => {
+    playClick();
+    solvingFlagRef.current = false;
+    cubeRef.current?.resetSolved();
+    setHistory([]);
+    setMoveCount(0);
+    setStatusLabel('Solved · Ready');
+  };
+
+  const toggleTimer = () => {
+    playClick();
+    if (timerRunning) {
+      baseElapsedRef.current = elapsedMs;
+      setTimerRunning(false);
     } else {
-      setTimeMs(0);
+      timerStartRef.current = performance.now();
       setTimerRunning(true);
     }
   };
 
   const resetTimer = () => {
+    playClick();
     setTimerRunning(false);
-    setTimeMs(0);
-  };
-
-  const handleScramble = () => {
-    const seq: string[] = [];
-    let lastFace = '';
-    for (let i = 0; i < 14; i++) {
-      const candidates = SCRAMBLE_POOL.filter((m) => m[0] !== lastFace);
-      const picked = candidates[Math.floor(Math.random() * candidates.length)];
-      seq.push(picked);
-      lastFace = picked[0];
-    }
-    setScrambleSequence(seq.join(' '));
-    cubeRef.current?.scramble(seq);
-  };
-
-  const handleReset = () => {
-    setScrambleSequence('');
-    cubeRef.current?.resetSolved();
-  };
-
-  const handleMove = (move: string) => {
-    cubeRef.current?.executeMove(move);
-    setScrambleSequence((prev) => (prev ? `${prev} ${move}` : move).split(' ').slice(-18).join(' '));
-  };
-
-  const formatTime = (ms: number) => {
-    const totalSeconds = ms / 1000;
-    const minutes = Math.floor(totalSeconds / 60);
-    const seconds = (totalSeconds % 60).toFixed(2);
-    return minutes > 0 ? `${minutes}:${seconds.padStart(5, '0')}` : `${seconds}s`;
+    baseElapsedRef.current = 0;
+    setElapsedMs(0);
   };
 
   return (
-    <section id="cube" className="py-16 sm:py-20 md:py-28 bg-white border-b border-zinc-200">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-center">
-          {/* Left Intro */}
-          <MotionReveal className="lg:col-span-4 space-y-4">
-            <p className="text-xs font-semibold text-blue-700">Interactive 3D · CFOP Method</p>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0e1015] tracking-tight text-balance">
-              3D Rubik’s Cube Lab &amp; Timer
-            </h2>
-            <p className="text-sm text-zinc-600 leading-relaxed">
-              Speedcubing trains pattern recognition and calm execution under a ticking clock. Drag to orbit in 3D, trigger real animated turns, scramble, or time your solve.
-            </p>
-            <div className="pt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500">
-              <span>Drag to orbit 360°</span>
-              <span aria-hidden="true">·</span>
-              <span>Pinch/scroll to zoom</span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono font-semibold text-[#0e1015] tabular-nums">PB &lt; 60s</span>
+    <section
+      id="cube"
+      className="py-16 sm:py-24 bg-[#111111] dark:bg-[#0B0B0B] text-[#F2EFE9] border-b-[3px] border-[#111111] dark:border-[#F2EFE9]"
+    >
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        {/* Header */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <MotionReveal className="space-y-3 max-w-2xl">
+            <div className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.18em]">
+              <span className="px-2 py-0.5 bg-[#FF4D00] text-[#F2EFE9] border-2 border-[#F2EFE9]">
+                06
+              </span>
+              <span className="text-[#D4FF3F]">3D Rubik&apos;s Cube Lab</span>
             </div>
+            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl leading-[0.92] tracking-[-0.03em] uppercase">
+              <PopText text="Drag, Scramble & Solve" sound charClassName="pop-letter-dark" />
+            </h2>
+            <p className="text-sm sm:text-base text-[#F2EFE9]/75">
+              I solve 3×3 speedcubes in under 60 seconds using CFOP. Drag to orbit the live Three.js cube, scramble it, time yourself, or watch it reverse-solve step by step.
+            </p>
           </MotionReveal>
 
-          {/* Right High-Contrast Gallery Viewport + Obsidian Bottom Control Dock */}
-          <MotionReveal delay={0.08} className="lg:col-span-8">
-            <div className="bg-[#eceae4] border border-[#0e1015]/20 rounded-2xl overflow-hidden shadow-lg shadow-zinc-900/5">
-              {/* Top Mode Switch Strip */}
-              <div className="px-4 sm:px-5 py-3 border-b border-zinc-300/80 flex flex-wrap items-center justify-between gap-3 bg-white">
-                <div className="inline-flex items-center gap-1 p-1 bg-[#f6f5f1] rounded-lg border border-zinc-200">
-                  <button
-                    onClick={() => setActiveTab('cube')}
-                    className={`min-h-[36px] px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      activeTab === 'cube'
-                        ? 'bg-[#0e1015] text-white'
-                        : 'text-zinc-600 hover:text-[#0e1015]'
-                    }`}
-                  >
-                    3D Cube
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('timer')}
-                    className={`min-h-[36px] px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      activeTab === 'timer'
-                        ? 'bg-[#0e1015] text-white'
-                        : 'text-zinc-600 hover:text-[#0e1015]'
-                    }`}
-                  >
-                    Stopwatch
-                  </button>
-                </div>
+          {/* Timer Readout */}
+          <div className="flex flex-wrap items-center gap-3 p-4 bg-[#1A1A1A] border-[3px] border-[#F2EFE9] riso-shadow-orange">
+            <div className="pr-3 border-r-2 border-[#F2EFE9]/20">
+              <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#D4FF3F]">
+                CFOP Timer
+              </div>
+              <div className="font-mono text-2xl sm:text-3xl font-bold tabular-nums text-[#F2EFE9]">
+                {formatTimer(elapsedMs)}
+              </div>
+            </div>
 
-                <span className="font-mono text-[11px] text-zinc-600 truncate max-w-[200px] sm:max-w-sm">
-                  {scrambleSequence || 'Solved · Ready for turns'}
-                </span>
+            <button
+              type="button"
+              onClick={toggleTimer}
+              className={`min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 border-2 border-[#F2EFE9] font-mono text-xs font-bold uppercase tracking-[0.08em] transition-colors cursor-pointer whitespace-nowrap ${
+                timerRunning
+                  ? 'bg-[#FF4D00] text-[#F2EFE9]'
+                  : 'bg-[#D4FF3F] text-[#111111] hover:bg-[#FF4D00] hover:text-[#F2EFE9]'
+              }`}
+            >
+              {timerRunning ? <Pause className="w-3.5 h-3.5" /> : <Timer className="w-3.5 h-3.5" />}
+              <span>{timerRunning ? 'Stop' : 'Start Timer'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={resetTimer}
+              aria-label="Reset timer"
+              className="min-h-[42px] min-w-[42px] flex items-center justify-center border-2 border-[#F2EFE9]/40 hover:border-[#D4FF3F] hover:text-[#D4FF3F] transition-colors cursor-pointer"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Cube Viewport + Unified Control Dock */}
+        <MotionReveal delay={0.08} className="border-[4px] border-[#F2EFE9] riso-shadow-lime overflow-hidden bg-[#1A1A1A]">
+          <RubiksCube3D
+            ref={cubeRef}
+            autoRotate={autoRotate}
+            onBusyChange={handleBusyChange}
+          />
+
+          {/* Compact Bottom Control Dock */}
+          <div className="border-t-[3px] border-[#F2EFE9] bg-[#161616] p-4 sm:p-5 flex flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={handleScramble}
+                  className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 bg-[#D4FF3F] hover:bg-[#FF4D00] disabled:opacity-50 text-[#111111] hover:text-[#F2EFE9] border-2 border-[#111111] font-mono text-xs font-bold uppercase tracking-[0.08em] transition-colors cursor-pointer"
+                >
+                  <Shuffle className="w-3.5 h-3.5" />
+                  <span>Scramble</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={busy || history.length === 0}
+                  onClick={handleSolve}
+                  className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 bg-[#FF4D00] hover:bg-[#D4FF3F] disabled:opacity-40 text-[#F2EFE9] hover:text-[#111111] border-2 border-[#F2EFE9] font-mono text-xs font-bold uppercase tracking-[0.08em] transition-colors cursor-pointer"
+                >
+                  <Wand2 className="w-3.5 h-3.5" />
+                  <span>Solve</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 bg-transparent hover:bg-white/10 text-[#F2EFE9] border-2 border-[#F2EFE9]/40 font-mono text-xs font-bold uppercase tracking-[0.08em] transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    playClick();
+                    setAutoRotate((r) => !r);
+                  }}
+                  className={`min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 border-2 font-mono text-xs font-bold uppercase tracking-[0.08em] transition-colors cursor-pointer ${
+                    autoRotate
+                      ? 'bg-white text-[#111111] border-[#F2EFE9]'
+                      : 'bg-transparent text-[#F2EFE9] border-[#F2EFE9]/40'
+                  }`}
+                >
+                  {autoRotate ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                  <span>Auto-Orbit</span>
+                </button>
               </div>
 
-              {activeTab === 'cube' ? (
-                <div>
-                  {/* Unobstructed Bright Gallery 3D Canvas */}
-                  <div className="h-[290px] sm:h-[380px] lg:h-[420px] w-full bg-[#eceae4]">
-                    <RubiksCube3D
-                      ref={cubeRef}
-                      autoRotate={autoRotate}
-                      onBusyChange={setIsAnimating}
-                    />
-                  </div>
-
-                  {/* High-Contrast Obsidian Bottom Control Dock */}
-                  <div className="px-4 sm:px-5 py-4 bg-[#0e1015] text-white space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <button
-                          onClick={handleScramble}
-                          className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                        >
-                          <RefreshCw className={`w-3.5 h-3.5 ${isAnimating ? 'animate-spin' : ''}`} />
-                          <span>Scramble</span>
-                        </button>
-                        <button
-                          onClick={handleReset}
-                          className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/10 hover:bg-white/20 text-zinc-100 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                        >
-                          <Check className="w-3.5 h-3.5" />
-                          <span>Reset Solved</span>
-                        </button>
-                      </div>
-
-                      <button
-                        onClick={() => setAutoRotate((v) => !v)}
-                        className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/10 hover:bg-white/20 text-zinc-200 text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                      >
-                        {autoRotate ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                        <span>{autoRotate ? 'Pause Spin' : 'Auto Spin'}</span>
-                      </button>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-white/10">
-                      <span className="text-[11px] text-zinc-400 mr-1">Turns:</span>
-                      {QUICK_MOVES.map((m) => (
-                        <button
-                          key={m}
-                          onClick={() => handleMove(m)}
-                          className="min-w-[40px] min-h-[40px] px-2 bg-white/5 hover:bg-blue-600 border border-white/15 text-zinc-100 font-mono text-xs font-medium rounded-md transition-colors cursor-pointer"
-                        >
-                          {m}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="p-6 sm:p-8 space-y-6 text-center min-h-[340px] sm:min-h-[400px] flex flex-col justify-center bg-[#f6f5f1]">
-                  <div
-                    onClick={toggleTimer}
-                    className="p-8 sm:p-10 bg-white border border-zinc-200 hover:border-[#0e1015]/40 rounded-xl cursor-pointer select-none transition-colors shadow-sm"
-                  >
-                    <div className="font-mono text-4xl sm:text-6xl font-bold text-[#0e1015] tabular-nums tracking-tight">
-                      {formatTime(timeMs)}
-                    </div>
-                    <div className="text-xs text-zinc-500 mt-3">
-                      {timerRunning ? 'Tap anywhere to stop timer' : 'Tap to start solve timer'}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-center gap-3">
-                    <button
-                      onClick={toggleTimer}
-                      className={`min-h-[44px] inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
-                        timerRunning
-                          ? 'bg-red-600 hover:bg-red-500 text-white'
-                          : 'bg-[#0e1015] hover:bg-blue-700 text-white'
-                      }`}
-                    >
-                      <Play className="w-3.5 h-3.5" />
-                      <span>{timerRunning ? 'Stop' : 'Start'}</span>
-                    </button>
-                    <button
-                      onClick={resetTimer}
-                      className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 bg-white hover:bg-zinc-100 border border-zinc-300 text-[#0e1015] text-xs font-medium rounded-lg transition-colors cursor-pointer"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" />
-                      <span>Reset</span>
-                    </button>
-                  </div>
-
-                  <div className="pt-4 border-t border-zinc-200 text-xs text-zinc-600 font-mono tabular-nums break-words">
-                    Recent solves: {solvesHistory.map((s) => `${s.toFixed(2)}s`).join(' · ')}
-                  </div>
-                </div>
-              )}
+              <div className="font-mono text-xs text-[#F2EFE9]/80 flex items-center gap-4 tabular-nums">
+                <span>
+                  Status: <strong className="text-[#D4FF3F]">{statusLabel}</strong>
+                </span>
+                <span>
+                  Moves: <strong className="text-[#FF4D00]">{moveCount}</strong>
+                </span>
+              </div>
             </div>
-          </MotionReveal>
-        </div>
+
+            {/* Slice Notation Buttons */}
+            <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#F2EFE9]/15">
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#F2EFE9]/55 mr-2">
+                Manual Turns:
+              </span>
+              {SLICE_MOVES.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => handleMove(m)}
+                  className="min-h-[36px] min-w-[40px] px-2.5 bg-[#0F0F0F] hover:bg-[#D4FF3F] hover:text-[#111111] disabled:opacity-40 text-[#F2EFE9] border border-[#F2EFE9]/35 font-mono text-xs font-bold transition-colors cursor-pointer"
+                >
+                  {m}
+                </button>
+              ))}
+            </div>
+          </div>
+        </MotionReveal>
       </div>
     </section>
   );

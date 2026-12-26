@@ -2,14 +2,22 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { detectSoftwareGl, prefersReducedMotion } from '../utils/webgl';
+import { useTheme } from '../context/ThemeContext';
 
-// Pre-allocated scratch helpers to prevent per-frame GC allocations
 const _dummy = new THREE.Object3D();
 const _targetRot = new THREE.Vector2();
 
 export const HeroScene3D: React.FC = () => {
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const { theme } = useTheme();
+  const themeRef = useRef(theme);
+  const applyThemeRef = useRef<((t: 'light' | 'dark') => void) | null>(null);
   const [contextLost, setContextLost] = useState(false);
+
+  useEffect(() => {
+    themeRef.current = theme;
+    applyThemeRef.current?.(theme);
+  }, [theme]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -21,10 +29,11 @@ export const HeroScene3D: React.FC = () => {
     let width = container.clientWidth || window.innerWidth;
     let height = container.clientHeight || 680;
 
-    // Bright Off-White Gallery Studio background & matching atmospheric fog
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#f6f5f1');
-    scene.fog = new THREE.FogExp2('#f6f5f1', 0.048);
+    const bgLight = new THREE.Color('#f5f4f0');
+    const bgDark = new THREE.Color('#07080a');
+    scene.background = (themeRef.current === 'dark' ? bgDark : bgLight).clone();
+    scene.fog = new THREE.FogExp2(themeRef.current === 'dark' ? '#07080a' : '#f5f4f0', 0.048);
 
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
     camera.position.set(0, 0.35, 11.4);
@@ -60,25 +69,23 @@ export const HeroScene3D: React.FC = () => {
     renderer.domElement.addEventListener('webglcontextlost', handleContextLost);
     renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored);
 
-    // Procedural Studio Environment Map for crisp obsidian & chrome reflections
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
     scene.environment = envTarget.texture;
     pmremGenerator.dispose();
 
-    // Balanced daylight studio 3-point lighting rig
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.35);
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.3);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfff9f0, 2.1);
+    const keyLight = new THREE.DirectionalLight(0xfff5eb, 2.1);
     keyLight.position.set(8, 10, 8);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x1d4ed8, 1.6);
+    const rimLight = new THREE.DirectionalLight(0xe84118, 1.85);
     rimLight.position.set(-7, -2, -5);
     scene.add(rimLight);
 
-    const accentPoint = new THREE.PointLight(0x2563eb, 14, 22, 2);
+    const accentPoint = new THREE.PointLight(0xff5429, 16, 22, 2);
     accentPoint.position.set(3.2, 2.2, 4.8);
     scene.add(accentPoint);
 
@@ -94,21 +101,19 @@ export const HeroScene3D: React.FC = () => {
       return m;
     };
 
-    // === Composite Kinetic Astrolabe Sculpture (high contrast dark obsidian + cobalt + brushed steel) ===
     const sculptureRoot = new THREE.Group();
     const updateSculptureLayout = (w: number, h: number) => {
       const aspect = w / Math.max(1, h);
       if (w >= 1024) {
-        sculptureRoot.position.set(3.05, 0.25, 0);
+        sculptureRoot.position.set(3.15, 0.25, -0.4);
         sculptureRoot.scale.setScalar(1.0);
         camera.position.z = 11.4;
       } else if (w >= 640) {
-        sculptureRoot.position.set(1.6, 0.5, -1.0);
-        sculptureRoot.scale.setScalar(0.88);
+        sculptureRoot.position.set(1.5, 0.6, -1.2);
+        sculptureRoot.scale.setScalar(0.86);
         camera.position.z = 12.2;
       } else {
-        // Mobile portrait: gently framed behind upper-right area without crowding text
-        sculptureRoot.position.set(0.35, 1.45, -1.5);
+        sculptureRoot.position.set(0.35, 1.5, -1.6);
         sculptureRoot.scale.setScalar(aspect < 0.65 ? 0.72 : 0.8);
         camera.position.z = 12.8;
       }
@@ -116,11 +121,11 @@ export const HeroScene3D: React.FC = () => {
     updateSculptureLayout(width, height);
     scene.add(sculptureRoot);
 
-    // High-contrast tactile studio materials against off-white canvas
-    const obsidianRingMat = trackMat(
+    // Theme-reactive PBR Materials (Signal Flame-Orange + Obsidian + Brushed Steel)
+    const primaryRingMat = trackMat(
       new THREE.MeshPhysicalMaterial({
-        color: 0x11141c,
-        metalness: 0.78,
+        color: 0x111318,
+        metalness: 0.82,
         roughness: 0.22,
         clearcoat: 0.85,
         clearcoatRoughness: 0.12,
@@ -129,7 +134,7 @@ export const HeroScene3D: React.FC = () => {
 
     const brushedSteelMat = trackMat(
       new THREE.MeshPhysicalMaterial({
-        color: 0x64748b,
+        color: 0x71717a,
         metalness: 0.92,
         roughness: 0.24,
         anisotropy: 0.7,
@@ -137,19 +142,21 @@ export const HeroScene3D: React.FC = () => {
       }),
     );
 
-    const royalCobaltMat = trackMat(
+    const flameOrangeMat = trackMat(
       new THREE.MeshPhysicalMaterial({
-        color: 0x1d4ed8,
-        metalness: 0.65,
+        color: 0xe84118,
+        metalness: 0.62,
         roughness: 0.2,
+        emissive: 0x7c1d06,
+        emissiveIntensity: 0.25,
         clearcoat: 0.9,
         clearcoatRoughness: 0.1,
       }),
     );
 
-    const porcelainCoreMat = trackMat(
+    const coreMat = trackMat(
       new THREE.MeshPhysicalMaterial({
-        color: 0x0f172a,
+        color: 0x12141a,
         metalness: 0.45,
         roughness: 0.16,
         clearcoat: 1.0,
@@ -157,73 +164,53 @@ export const HeroScene3D: React.FC = () => {
       }),
     );
 
-    const glassShellMat = trackMat(
-      new THREE.MeshPhysicalMaterial({
-        color: 0x93c5fd,
-        metalness: 0.05,
-        roughness: 0.08,
-        transmission: isSoftwareGl ? 0 : 0.72,
-        transparent: true,
-        opacity: isSoftwareGl ? 0.25 : 0.82,
-        ior: 1.52,
-        thickness: 1.1,
-        clearcoat: 1.0,
-        depthWrite: false,
-      }),
-    );
-
     const wireframeMat = trackMat(
       new THREE.MeshBasicMaterial({
-        color: 0x1e3a8a,
+        color: 0xe84118,
         wireframe: true,
         transparent: true,
-        opacity: 0.18,
+        opacity: 0.2,
       }),
     );
 
-    // 1. Central Core Assembly
+    // 1. Core
     const coreGroup = new THREE.Group();
-    coreGroup.add(new THREE.Mesh(trackGeo(new THREE.IcosahedronGeometry(1.02, 0)), porcelainCoreMat));
-    coreGroup.add(new THREE.Mesh(trackGeo(new THREE.IcosahedronGeometry(1.24, 1)), wireframeMat));
-
-    const shellMesh = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(1.48, 0)), glassShellMat);
-    shellMesh.renderOrder = 3;
-    coreGroup.add(shellMesh);
-
-    const collar = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(1.16, 0.038, 16, 64)), royalCobaltMat);
+    coreGroup.add(new THREE.Mesh(trackGeo(new THREE.IcosahedronGeometry(0.95, 0)), coreMat));
+    coreGroup.add(new THREE.Mesh(trackGeo(new THREE.IcosahedronGeometry(1.22, 1)), wireframeMat));
+    const collar = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(1.16, 0.036, 16, 64)), flameOrangeMat);
     collar.rotation.x = Math.PI / 2;
     coreGroup.add(collar);
     sculptureRoot.add(coreGroup);
 
-    // 2. Inner Obsidian Gimbal Ring + 4 Cobalt Pins
+    // 2. Inner Gimbal Ring
     const innerRingGroup = new THREE.Group();
-    innerRingGroup.add(new THREE.Mesh(trackGeo(new THREE.TorusGeometry(2.05, 0.068, 24, 96)), obsidianRingMat));
-    const pinGeo = trackGeo(new THREE.CylinderGeometry(0.034, 0.034, 0.28, 12));
+    innerRingGroup.add(new THREE.Mesh(trackGeo(new THREE.TorusGeometry(2.05, 0.062, 24, 96)), primaryRingMat));
+    const pinGeo = trackGeo(new THREE.CylinderGeometry(0.032, 0.032, 0.26, 12));
     for (let i = 0; i < 4; i++) {
       const a = (i * Math.PI) / 2;
-      const pin = new THREE.Mesh(pinGeo, royalCobaltMat);
+      const pin = new THREE.Mesh(pinGeo, flameOrangeMat);
       pin.position.set(Math.cos(a) * 2.05, Math.sin(a) * 2.05, 0);
       pin.rotation.z = a + Math.PI / 2;
       innerRingGroup.add(pin);
     }
     sculptureRoot.add(innerRingGroup);
 
-    // 3. Middle Cobalt Gimbal Ring + Steel Rim
+    // 3. Middle Flame-Orange Gimbal Ring
     const midRingGroup = new THREE.Group();
-    midRingGroup.add(new THREE.Mesh(trackGeo(new THREE.TorusGeometry(2.72, 0.052, 20, 112)), royalCobaltMat));
-    midRingGroup.add(new THREE.Mesh(trackGeo(new THREE.TorusGeometry(2.81, 0.02, 12, 112)), brushedSteelMat));
+    midRingGroup.add(new THREE.Mesh(trackGeo(new THREE.TorusGeometry(2.74, 0.048, 20, 112)), flameOrangeMat));
+    midRingGroup.add(new THREE.Mesh(trackGeo(new THREE.TorusGeometry(2.83, 0.018, 12, 112)), brushedSteelMat));
     midRingGroup.rotation.set(0.6, 0.25, 0.35);
     sculptureRoot.add(midRingGroup);
 
-    // 4. Outer Precision Degree Ring + 48 Instanced Tick Marks
+    // 4. Outer Degree Ring + 48 Instanced Ticks
     const outerRingGroup = new THREE.Group();
-    outerRingGroup.add(new THREE.Mesh(trackGeo(new THREE.TorusGeometry(3.46, 0.026, 16, 128)), brushedSteelMat));
+    outerRingGroup.add(new THREE.Mesh(trackGeo(new THREE.TorusGeometry(3.48, 0.025, 16, 128)), brushedSteelMat));
 
     const tickCount = 48;
-    const tickGeo = trackGeo(new THREE.BoxGeometry(0.024, 0.14, 0.024));
+    const tickGeo = trackGeo(new THREE.BoxGeometry(0.022, 0.14, 0.022));
     const tickMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: 0x0f172a,
+        color: 0x0b0c10,
         metalness: 0.75,
         roughness: 0.3,
       }),
@@ -232,7 +219,7 @@ export const HeroScene3D: React.FC = () => {
     for (let i = 0; i < tickCount; i++) {
       const a = (i / tickCount) * Math.PI * 2;
       const major = i % 4 === 0;
-      _dummy.position.set(Math.cos(a) * 3.46, Math.sin(a) * 3.46, 0);
+      _dummy.position.set(Math.cos(a) * 3.48, Math.sin(a) * 3.48, 0);
       _dummy.rotation.set(0, 0, a - Math.PI / 2);
       _dummy.scale.set(major ? 1.45 : 0.78, major ? 1.65 : 0.72, 1);
       _dummy.updateMatrix();
@@ -244,8 +231,8 @@ export const HeroScene3D: React.FC = () => {
     outerRingGroup.rotation.set(-0.35, 0.45, 0);
     sculptureRoot.add(outerRingGroup);
 
-    // 5. Orbiting Architectural Nodes (120 instanced micro-octahedra)
-    const moteCount = 120;
+    // 5. Orbiting Micro-Nodes
+    const moteCount = 110;
     const moteGeo = trackGeo(new THREE.OctahedronGeometry(0.036, 0));
     const moteMat = trackMat(
       new THREE.MeshStandardMaterial({
@@ -259,17 +246,17 @@ export const HeroScene3D: React.FC = () => {
     for (let i = 0; i < moteCount; i++) {
       const phi = Math.acos(1 - (2 * (i + 0.5)) / moteCount);
       const theta = Math.PI * (1 + Math.sqrt(5)) * i;
-      const radius = 3.85 + (i % 7) * 0.65;
+      const radius = 3.9 + (i % 7) * 0.62;
       _dummy.position.set(
         radius * Math.sin(phi) * Math.cos(theta),
-        radius * Math.cos(phi) * 0.65,
-        radius * Math.sin(phi) * Math.sin(theta) - 0.5,
+        radius * Math.cos(phi) * 0.62,
+        radius * Math.sin(phi) * Math.sin(theta) - 0.6,
       );
       _dummy.rotation.set(i * 0.4, i * 0.7, 0);
       _dummy.scale.setScalar(0.55 + ((i * 19) % 10) * 0.1);
       _dummy.updateMatrix();
       motes.setMatrixAt(i, _dummy.matrix);
-      moteColor.setHex(i % 3 === 0 ? 0x1d4ed8 : i % 3 === 1 ? 0x0f172a : 0x64748b);
+      moteColor.setHex(i % 3 === 0 ? 0xe84118 : i % 3 === 1 ? 0x52525b : 0xa1a1aa);
       motes.setColorAt(i, moteColor);
     }
     motes.instanceMatrix.needsUpdate = true;
@@ -277,19 +264,24 @@ export const HeroScene3D: React.FC = () => {
     motes.computeBoundingSphere();
     sculptureRoot.add(motes);
 
-    // Architectural drafting floor grid
-    const gridHelper = new THREE.GridHelper(38, 38, 0xcbd5e1, 0xe4e4e7);
-    gridHelper.position.set(0, -4.6, -2);
-    const gridMats = Array.isArray(gridHelper.material)
-      ? gridHelper.material
-      : [gridHelper.material];
-    gridMats.forEach((m) => {
-      m.transparent = true;
-      m.opacity = 0.65;
-      trackMat(m);
-    });
-    trackGeo(gridHelper.geometry);
-    scene.add(gridHelper);
+    // Theme updater (switches instantly with zero reload!)
+    const applyTheme = (t: 'light' | 'dark') => {
+      const isDark = t === 'dark';
+      (scene.background as THREE.Color).copy(isDark ? bgDark : bgLight);
+      if (scene.fog) {
+        (scene.fog as THREE.FogExp2).color.copy(isDark ? bgDark : bgLight);
+      }
+      hemiLight.intensity = isDark ? 0.75 : 1.3;
+      hemiLight.groundColor.setHex(isDark ? 0x18181b : 0xcbd5e1);
+      primaryRingMat.color.setHex(isDark ? 0xe4e4e7 : 0x111318);
+      flameOrangeMat.color.setHex(isDark ? 0xff5429 : 0xe84118);
+      flameOrangeMat.emissiveIntensity = isDark ? 0.45 : 0.2;
+      tickMat.color.setHex(isDark ? 0xf4f4f5 : 0x0b0c10);
+      wireframeMat.color.setHex(isDark ? 0xff5429 : 0xe84118);
+      wireframeMat.opacity = isDark ? 0.26 : 0.18;
+    };
+    applyThemeRef.current = applyTheme;
+    applyTheme(themeRef.current);
 
     if (!isSoftwareGl) {
       renderer.compile(scene, camera);
@@ -355,14 +347,10 @@ export const HeroScene3D: React.FC = () => {
         elapsed += dt;
         coreGroup.rotation.y = elapsed * 0.42;
         coreGroup.rotation.x = Math.sin(elapsed * 0.5) * 0.28;
-        shellMesh.rotation.z = -elapsed * 0.3;
-
         innerRingGroup.rotation.x = elapsed * 0.34;
         innerRingGroup.rotation.y = elapsed * 0.18;
-
         midRingGroup.rotation.y = -elapsed * 0.26;
         midRingGroup.rotation.z = 0.35 + Math.sin(elapsed * 0.4) * 0.22;
-
         outerRingGroup.rotation.z = elapsed * 0.12;
         motes.rotation.y = elapsed * 0.045;
       } else {
@@ -404,6 +392,7 @@ export const HeroScene3D: React.FC = () => {
 
     return () => {
       disposed = true;
+      applyThemeRef.current = null;
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
       resizeObserver.disconnect();
@@ -430,36 +419,19 @@ export const HeroScene3D: React.FC = () => {
         ref={mountRef}
         className={`w-full h-full transition-opacity duration-500 ${contextLost ? 'opacity-0' : 'opacity-100'}`}
       />
-
-      {contextLost && (
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(circle at 72% 40%, rgba(29,78,216,0.1) 0%, rgba(246,245,241,0) 58%), #f6f5f1',
-          }}
-        />
-      )}
-
-      {/* Soft off-white directional readability scrim so black-ink typography stays ultra-sharp on desktop & mobile */}
+      {/* Directional contrast scrim adapting seamlessly to Light & Dark theme */}
       <div
-        className="absolute inset-0 hidden lg:block"
+        className="absolute inset-0 dark:hidden"
         style={{
           background:
-            'linear-gradient(90deg, rgba(246,245,241,0.92) 0%, rgba(246,245,241,0.72) 45%, rgba(246,245,241,0.16) 76%, rgba(246,245,241,0.38) 100%)',
+            'linear-gradient(90deg, rgba(245,244,240,0.92) 0%, rgba(245,244,240,0.72) 45%, rgba(245,244,240,0.28) 78%, rgba(245,244,240,0.48) 100%)',
         }}
       />
       <div
-        className="absolute inset-0 lg:hidden"
+        className="absolute inset-0 hidden dark:block"
         style={{
           background:
-            'linear-gradient(180deg, rgba(246,245,241,0.82) 0%, rgba(246,245,241,0.68) 45%, rgba(246,245,241,0.88) 100%)',
-        }}
-      />
-      <div
-        className="absolute inset-x-0 bottom-0 h-28"
-        style={{
-          background: 'linear-gradient(to top, #f6f5f1 0%, rgba(246,245,241,0) 100%)',
+            'linear-gradient(90deg, rgba(7,8,10,0.92) 0%, rgba(7,8,10,0.74) 45%, rgba(7,8,10,0.34) 78%, rgba(7,8,10,0.52) 100%)',
         }}
       />
     </div>

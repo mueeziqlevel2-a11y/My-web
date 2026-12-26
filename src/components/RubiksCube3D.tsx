@@ -4,10 +4,12 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { detectSoftwareGl, prefersReducedMotion } from '../utils/webgl';
+import { useTheme } from '../context/ThemeContext';
 
 export interface RubiksCube3DHandle {
   executeMove: (move: string) => void;
   scramble: (moves: string[]) => void;
+  solveMoves: (moves: string[]) => void;
   resetSolved: () => void;
 }
 
@@ -77,11 +79,19 @@ function createContactShadowTexture(): THREE.CanvasTexture {
 export const RubiksCube3D = forwardRef<RubiksCube3DHandle, RubiksCube3DProps>(
   ({ autoRotate, onBusyChange }, ref) => {
     const mountRef = useRef<HTMLDivElement | null>(null);
+    const { theme } = useTheme();
+    const themeRef = useRef(theme);
+    const applyThemeRef = useRef<((t: 'light' | 'dark') => void) | null>(null);
     const autoRotateRef = useRef(autoRotate);
     const onBusyChangeRef = useRef(onBusyChange);
     const queueRef = useRef<{ move: string; fast?: boolean }[]>([]);
     const resetSignalRef = useRef(false);
     const [contextLost, setContextLost] = useState(false);
+
+    useEffect(() => {
+      themeRef.current = theme;
+      applyThemeRef.current?.(theme);
+    }, [theme]);
 
     useEffect(() => {
       autoRotateRef.current = autoRotate;
@@ -98,6 +108,11 @@ export const RubiksCube3D = forwardRef<RubiksCube3DHandle, RubiksCube3DProps>(
         }
       },
       scramble: (moves: string[]) => {
+        queueRef.current = moves
+          .filter((m) => Boolean(MOVE_MAP[m]))
+          .map((move) => ({ move, fast: true }));
+      },
+      solveMoves: (moves: string[]) => {
         queueRef.current = moves
           .filter((m) => Boolean(MOVE_MAP[m]))
           .map((move) => ({ move, fast: true }));
@@ -185,7 +200,7 @@ export const RubiksCube3D = forwardRef<RubiksCube3DHandle, RubiksCube3DProps>(
       controls.autoRotate = !isSoftwareGl && !reducedMotion && autoRotateRef.current;
       controls.autoRotateSpeed = 1.65;
 
-      // Grounding Contact Shadow Plane (gives realistic elevation off gallery alabaster floor)
+      // Grounding Contact Shadow Plane (gives realistic elevation off gallery floor)
       const shadowTex = createContactShadowTexture();
       const shadowGeo = new THREE.PlaneGeometry(5.6, 5.6);
       const shadowMat = new THREE.MeshBasicMaterial({
@@ -198,6 +213,16 @@ export const RubiksCube3D = forwardRef<RubiksCube3DHandle, RubiksCube3DProps>(
       shadowPlane.rotation.x = -Math.PI / 2;
       shadowPlane.position.y = -2.35;
       scene.add(shadowPlane);
+
+      const applyTheme = (t: 'light' | 'dark') => {
+        const isDark = t === 'dark';
+        scene.background = new THREE.Color(isDark ? '#121212' : '#E7E3DA');
+        shadowMat.opacity = isDark ? 0.65 : 0.36;
+        hemi.intensity = isDark ? 0.92 : 1.25;
+        rim.color.setHex(isDark ? 0xd4ff3f : 0xff4d00);
+      };
+      applyThemeRef.current = applyTheme;
+      applyTheme(themeRef.current);
 
       // Cube Assembly
       const cubeRoot = new THREE.Group();
@@ -449,6 +474,7 @@ export const RubiksCube3D = forwardRef<RubiksCube3DHandle, RubiksCube3DProps>(
 
       return () => {
         disposed = true;
+        applyThemeRef.current = null;
         cancelAnimationFrame(frameId);
         clearTimeout(frameId);
         resizeObserver.disconnect();
@@ -471,7 +497,7 @@ export const RubiksCube3D = forwardRef<RubiksCube3DHandle, RubiksCube3DProps>(
     }, []);
 
     return (
-      <div className="relative w-full h-full min-h-[290px] sm:min-h-[380px] lg:min-h-[420px] overflow-hidden bg-[#eceae4]">
+      <div className="relative w-full h-full min-h-[300px] sm:min-h-[390px] lg:min-h-[430px] overflow-hidden bg-[#E7E3DA] dark:bg-[#121212] transition-colors">
         <div
           ref={mountRef}
           className={`w-full h-full cursor-grab active:cursor-grabbing ${contextLost ? 'opacity-0' : 'opacity-100'}`}

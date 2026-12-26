@@ -1,33 +1,204 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Archivo Black", system-ui, sans-serif;
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-paper: #F2EFE9;
+  --color-ink: #111111;
+  --color-lime: #D4FF3F;
+  --color-vivid: #FF4D00;
 }
 
-@layer base {
-  html {
-    font-family: var(--font-sans);
-    color: #0e1015;
-    background-color: #f6f5f1;
-    color-scheme: light;
-    overflow-x: clip;
-  }
+:root {
+  color-scheme: light;
+}
 
-  body {
-    background-color: #f6f5f1;
-    color: #0e1015;
-    overflow-x: clip;
-    -webkit-tap-highlight-color: transparent;
-  }
+html.dark {
+  color-scheme: dark;
+}
 
-  h1, h2, h3, h4, .font-display {
-    font-family: var(--font-display);
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #F2EFE9;
+  color: #111111;
+}
+
+html.dark body {
+  background-color: #0F0F0F;
+  color: #F2EFE9;
+}
+
+/* Tactile Risograph paper grain overlay (zero external images) */
+.paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.38'/%3E%3C/svg%3E");
+  opacity: 0.085;
+  mix-blend-mode: multiply;
+}
+
+html.dark .paper-grain {
+  opacity: 0.06;
+  mix-blend-mode: screen;
+}
+
+/* Halftone screen pattern */
+.halftone-dots {
+  background-image: radial-gradient(rgba(17, 17, 17, 0.22) 1.2px, transparent 1.2px);
+  background-size: 9px 9px;
+}
+
+html.dark .halftone-dots {
+  background-image: radial-gradient(rgba(242, 239, 233, 0.14) 1.2px, transparent 1.2px);
+  background-size: 9px 9px;
+}
+
+.halftone-dense {
+  background-image: radial-gradient(rgba(17, 17, 17, 0.34) 1.35px, transparent 1.35px);
+  background-size: 6px 6px;
+}
+
+/* Risograph offset brutalist shadows */
+.riso-shadow {
+  box-shadow: 5px 5px 0 #111111;
+}
+
+html.dark .riso-shadow {
+  box-shadow: 5px 5px 0 #D4FF3F;
+}
+
+.riso-shadow-sm {
+  box-shadow: 3px 3px 0 #111111;
+}
+
+html.dark .riso-shadow-sm {
+  box-shadow: 3px 3px 0 #D4FF3F;
+}
+
+.riso-shadow-orange {
+  box-shadow: 6px 6px 0 #FF4D00;
+}
+
+.riso-shadow-lime {
+  box-shadow: 6px 6px 0 #D4FF3F;
+}
+
+.riso-shadow-lg {
+  box-shadow: 9px 9px 0 #111111;
+}
+
+html.dark .riso-shadow-lg {
+  box-shadow: 9px 9px 0 #FF4D00;
+}
+
+/* Hollow brutalist display stroke */
+.hero-outline-text {
+  color: transparent;
+  -webkit-text-stroke: 2.5px #111111;
+}
+
+html.dark .hero-outline-text {
+  color: transparent;
+  -webkit-text-stroke: 2.5px #F2EFE9;
+}
+
+@media (min-width: 768px) {
+  .hero-outline-text {
+    -webkit-text-stroke: 3.5px #111111;
+  }
+  html.dark .hero-outline-text {
+    -webkit-text-stroke: 3.5px #F2EFE9;
   }
 }
 
-/* Hide scrollbars cleanly for horizontally scrollable mobile filter strips */
+/* Subtle CRT scanlines for the cinematic loader */
+.scanlines {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0px,
+    rgba(255, 255, 255, 0) 2px,
+    rgba(255, 255, 255, 0.045) 3px,
+    rgba(0, 0, 0, 0.25) 4px
+  );
+}
+
+/* Glitch animation for Beast Loader headline */
+@keyframes riso-glitch {
+  0%, 88%, 100% {
+    transform: translate(0, 0);
+    text-shadow: 3px 0 #FF4D00, -3px 0 #D4FF3F;
+  }
+  90% {
+    transform: translate(-3px, 1px);
+    text-shadow: 6px 0 #FF4D00, -5px -1px #D4FF3F;
+  }
+  92% {
+    transform: translate(3px, -2px);
+    text-shadow: -5px 0 #FF4D00, 6px 1px #D4FF3F;
+  }
+  94% {
+    transform: translate(-1px, 2px);
+    text-shadow: 4px 1px #FF4D00, -4px 0 #D4FF3F;
+  }
+  96% {
+    transform: translate(2px, 0);
+    text-shadow: -2px 0 #FF4D00, 2px 0 #D4FF3F;
+  }
+}
+
+.animate-glitch {
+  animation: riso-glitch 2.4s infinite steps(1);
+}
+
+@keyframes loader-flicker {
+  0%, 96%, 100% { opacity: 1; }
+  97% { opacity: 0.92; }
+  98% { opacity: 0.98; }
+  99% { opacity: 0.89; }
+}
+
+.animate-flicker {
+  animation: loader-flicker 3.5s infinite;
+}
+
+@keyframes marquee-scroll {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: marquee-scroll 26s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes slow-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-slow-spin {
+  animation: slow-spin 18s linear infinite;
+}
+
+/* Custom pointer cursor hidden on touch devices */
+@media (hover: hover) and (pointer: fine) {
+  .has-custom-cursor,
+  .has-custom-cursor a,
+  .has-custom-cursor button {
+    cursor: none !important;
+  }
+}
+
+/* Hide scrollbars cleanly where used */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -36,28 +207,58 @@
   scrollbar-width: none;
 }
 
-@keyframes marquee-scroll {
-  0% {
-    transform: translate3d(0, 0, 0);
+/* Kinetic per-letter pop-out on pointer hover (safe on touch) */
+.pop-letter {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1.61, 0.36, 1),
+    color 160ms ease,
+    text-shadow 160ms ease,
+    -webkit-text-stroke-color 160ms ease;
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pop-letter:hover {
+    transform: translate3d(0, -10px, 0) scale(1.18) rotate(-3deg);
+    color: #FF4D00 !important;
+    -webkit-text-stroke-color: #111111 !important;
+    text-shadow: 4px 5px 0 #D4FF3F;
+    z-index: 5;
+    position: relative;
   }
-  100% {
-    transform: translate3d(-50%, 0, 0);
+
+  html.dark .pop-letter:hover {
+    color: #D4FF3F !important;
+    -webkit-text-stroke-color: #D4FF3F !important;
+    text-shadow: 4px 5px 0 #FF4D00;
+  }
+
+  .pop-letter-dark:hover {
+    color: #D4FF3F !important;
+    text-shadow: 3px 4px 0 #FF4D00;
   }
 }
 
-.animate-marquee {
-  animation: marquee-scroll 34s linear infinite;
+/* Accessibility: respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-slow-spin,
+  .animate-glitch,
+  .animate-flicker {
+    animation: none !important;
+  }
+  .pop-letter:hover {
+    transform: none !important;
+  }
 }
 
-.animate-marquee:hover {
-  animation-play-state: paused;
-}
-
+/* Clean print reset for CV & Certificates */
 @media print {
-  html,
   body {
     background: #ffffff !important;
-    color: #18181b !important;
-    color-scheme: light;
+    color: #111111 !important;
+  }
+  .paper-grain {
+    display: none !important;
   }
 }

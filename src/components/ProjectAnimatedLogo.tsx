@@ -702,6 +702,74 @@ export const ProjectAnimatedLogo: React.FC<ProjectAnimatedLogoProps> = ({
         </div>
       );
 
+    case 'sunset-drive':
+      return (
+        <div
+          className={`${sizeClass} relative flex flex-col items-center justify-center bg-[#180C1C] text-white select-none overflow-hidden`}
+        >
+          <svg
+            viewBox="0 0 220 120"
+            className="w-48 sm:w-52 h-auto"
+            aria-label="Sunset Drive MNA animated logo"
+          >
+            <defs>
+              <linearGradient id="sunsetDisc" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#FACC15" />
+                <stop offset="55%" stopColor="#FF4D00" />
+                <stop offset="100%" stopColor="#DB2777" />
+              </linearGradient>
+            </defs>
+            <motion.circle
+              cx="110"
+              cy="48"
+              r="24"
+              fill="url(#sunsetDisc)"
+              animate={prefersReducedMotion ? {} : { scale: [0.96, 1.04, 0.96] }}
+              transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+              style={{ transformOrigin: '110px 48px' }}
+            />
+            <rect x="78" y="48" width="64" height="22" fill="#180C1C" />
+            <line x1="72" y1="48" x2="148" y2="48" stroke="#FACC15" strokeWidth="1.5" />
+            <line x1="110" y1="48" x2="80" y2="70" stroke="#FF4D00" strokeWidth="1.6" />
+            <line x1="110" y1="48" x2="140" y2="70" stroke="#FF4D00" strokeWidth="1.6" />
+            <motion.line
+              x1="110"
+              y1="52"
+              x2="110"
+              y2="68"
+              stroke="#FDE047"
+              strokeWidth="2"
+              strokeDasharray="4 4"
+              animate={prefersReducedMotion ? {} : { strokeDashoffset: [8, 0] }}
+              transition={{ duration: 1.1, repeat: Infinity, ease: 'linear' }}
+            />
+            <text
+              x="110"
+              y="95"
+              textAnchor="middle"
+              className="font-display"
+              fill="#FAFAFA"
+              fontSize="12.5"
+              fontWeight="700"
+              letterSpacing="2.5"
+            >
+              SUNSET DRIVE
+            </text>
+            <text
+              x="110"
+              y="109"
+              textAnchor="middle"
+              fill="#FF4D00"
+              fontSize="7.5"
+              fontWeight="600"
+              letterSpacing="3"
+            >
+              MNA · VERCEL
+            </text>
+          </svg>
+        </div>
+      );
+
     case 'vision-fitness':
     default:
       return (
