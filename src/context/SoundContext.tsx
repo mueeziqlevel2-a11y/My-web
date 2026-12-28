@@ -4,10 +4,11 @@ interface SoundContextValue {
   soundEnabled: boolean;
   setSoundEnabled: (enabled: boolean) => void;
   toggleSound: () => void;
-  unlockAndEnable: () => void;
+  unlockAudio: () => void;
   playClick: () => void;
+  playHover: () => void;
+  playLetterPop: () => void;
   playPop: () => void;
-  playHoverTick: () => void;
   playWhoosh: () => void;
   playCubeTurn: () => void;
   playSuccess: () => void;
@@ -17,21 +18,23 @@ const SoundContext = createContext<SoundContextValue>({
   soundEnabled: true,
   setSoundEnabled: () => {},
   toggleSound: () => {},
-  unlockAndEnable: () => {},
+  unlockAudio: () => {},
   playClick: () => {},
+  playHover: () => {},
+  playLetterPop: () => {},
   playPop: () => {},
-  playHoverTick: () => {},
   playWhoosh: () => {},
   playCubeTurn: () => {},
   playSuccess: () => {},
 });
 
 export const SoundProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // SFX enabled by default as requested; AudioContext auto-unlocks on first user gesture
+  // SFX is ON by default; AudioContext unlocks cleanly on the first user gesture (no autoplay violation)
   const [soundEnabled, setSoundEnabledState] = useState(true);
   const enabledRef = useRef(true);
   const ctxRef = useRef<AudioContext | null>(null);
-  const lastTickRef = useRef(0);
+  const lastPopRef = useRef(0);
+  const lastHoverRef = useRef(0);
 
   const ensureContext = useCallback((): AudioContext | null => {
     try {
@@ -51,19 +54,22 @@ export const SoundProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, []);
 
-  // Automatically unlock Web Audio API on the user's very first interaction
+  const unlockAudio = useCallback(() => {
+    if (!enabledRef.current) return;
+    ensureContext();
+  }, [ensureContext]);
+
   useEffect(() => {
-    const unlock = () => {
-      if (!enabledRef.current) return;
-      ensureContext();
+    const onFirstGesture = () => {
+      if (enabledRef.current) ensureContext();
     };
-    window.addEventListener('pointerdown', unlock, { passive: true, once: true });
-    window.addEventListener('keydown', unlock, { passive: true, once: true });
-    window.addEventListener('touchstart', unlock, { passive: true, once: true });
+    window.addEventListener('pointerdown', onFirstGesture, { passive: true, once: true });
+    window.addEventListener('touchstart', onFirstGesture, { passive: true, once: true });
+    window.addEventListener('keydown', onFirstGesture, { passive: true, once: true });
     return () => {
-      window.removeEventListener('pointerdown', unlock);
-      window.removeEventListener('keydown', unlock);
-      window.removeEventListener('touchstart', unlock);
+      window.removeEventListener('pointerdown', onFirstGesture);
+      window.removeEventListener('touchstart', onFirstGesture);
+      window.removeEventListener('keydown', onFirstGesture);
     };
   }, [ensureContext]);
 
@@ -83,92 +89,92 @@ export const SoundProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.type = 'square';
-    osc.frequency.setValueAtTime(640, now);
-    osc.frequency.exponentialRampToValueAtTime(220, now + 0.045);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(680, now);
+    osc.frequency.exponentialRampToValueAtTime(240, now + 0.04);
     gain.gain.setValueAtTime(0.055, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(now);
-    osc.stop(now + 0.06);
+    osc.stop(now + 0.055);
   }, [ensureContext]);
 
-  const playPop = useCallback(() => {
-    if (!enabledRef.current) return;
-    const ctx = ensureContext();
-    if (!ctx || ctx.state !== 'running') return;
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(300, now);
-    osc.frequency.exponentialRampToValueAtTime(520, now + 0.07);
-    gain.gain.setValueAtTime(0.042, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.09);
-  }, [ensureContext]);
-
-  const playHoverTick = useCallback(() => {
+  const playHover = useCallback(() => {
     if (!enabledRef.current) return;
     const t = performance.now();
-    if (t - lastTickRef.current < 55) return;
-    lastTickRef.current = t;
+    if (t - lastHoverRef.current < 80) return;
+    lastHoverRef.current = t;
     const ctx = ensureContext();
     if (!ctx || ctx.state !== 'running') return;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'triangle';
-    osc.frequency.setValueAtTime(520 + Math.random() * 260, now);
-    osc.frequency.exponentialRampToValueAtTime(840, now + 0.03);
-    gain.gain.setValueAtTime(0.024, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
+    osc.frequency.setValueAtTime(420, now);
+    osc.frequency.exponentialRampToValueAtTime(560, now + 0.035);
+    gain.gain.setValueAtTime(0.022, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(now);
-    osc.stop(now + 0.042);
+    osc.stop(now + 0.05);
   }, [ensureContext]);
 
-  const playWhoosh = useCallback(
-    (force = false) => {
-      if (!force && !enabledRef.current) return;
-      const ctx = ensureContext();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      const duration = 0.55;
-      const bufferSize = Math.floor(ctx.sampleRate * duration);
-      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
-      }
-      const noise = ctx.createBufferSource();
-      noise.buffer = buffer;
+  const playLetterPop = useCallback(() => {
+    if (!enabledRef.current) return;
+    const t = performance.now();
+    if (t - lastPopRef.current < 42) return;
+    lastPopRef.current = t;
+    const ctx = ensureContext();
+    if (!ctx || ctx.state !== 'running') return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    const base = 540 + Math.random() * 240;
+    osc.frequency.setValueAtTime(base, now);
+    osc.frequency.exponentialRampToValueAtTime(base * 1.45, now + 0.032);
+    gain.gain.setValueAtTime(0.028, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.042);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.046);
+  }, [ensureContext]);
 
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.Q.value = 1.6;
-      filter.frequency.setValueAtTime(180, now);
-      filter.frequency.exponentialRampToValueAtTime(2200, now + 0.22);
-      filter.frequency.exponentialRampToValueAtTime(280, now + duration);
+  const playPop = playHover;
 
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.16, now + 0.12);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-      noise.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-      noise.start(now);
-      noise.stop(now + duration);
-    },
-    [ensureContext],
-  );
+  const playWhoosh = useCallback(() => {
+    if (!enabledRef.current) return;
+    const ctx = ensureContext();
+    if (!ctx || ctx.state !== 'running') return;
+    const now = ctx.currentTime;
+    const duration = 0.42;
+    const bufferSize = Math.floor(ctx.sampleRate * duration);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = 1.5;
+    filter.frequency.setValueAtTime(220, now);
+    filter.frequency.exponentialRampToValueAtTime(1900, now + 0.18);
+    filter.frequency.exponentialRampToValueAtTime(260, now + duration);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.09, now + 0.1);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start(now);
+    noise.stop(now + duration);
+  }, [ensureContext]);
 
   const playCubeTurn = useCallback(() => {
     if (!enabledRef.current) return;
@@ -178,14 +184,14 @@ export const SoundProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(210, now);
-    osc.frequency.exponentialRampToValueAtTime(95, now + 0.055);
-    gain.gain.setValueAtTime(0.09, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+    osc.frequency.setValueAtTime(220, now);
+    osc.frequency.exponentialRampToValueAtTime(95, now + 0.05);
+    gain.gain.setValueAtTime(0.075, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(now);
-    osc.stop(now + 0.07);
+    osc.stop(now + 0.065);
   }, [ensureContext]);
 
   const playSuccess = useCallback(() => {
@@ -200,7 +206,7 @@ export const SoundProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       osc.type = 'triangle';
       const t = now + i * 0.07;
       osc.frequency.setValueAtTime(freq, t);
-      gain.gain.setValueAtTime(0.06, t);
+      gain.gain.setValueAtTime(0.05, t);
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -218,23 +224,18 @@ export const SoundProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const now = ctx.currentTime;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = 'triangle';
+        osc.type = 'sine';
         osc.frequency.setValueAtTime(520, now);
-        osc.frequency.exponentialRampToValueAtTime(760, now + 0.07);
+        osc.frequency.exponentialRampToValueAtTime(760, now + 0.065);
         gain.gain.setValueAtTime(0.05, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(now);
-        osc.stop(now + 0.1);
+        osc.stop(now + 0.095);
       }
     }
   }, [ensureContext, setSoundEnabled]);
-
-  const unlockAndEnable = useCallback(() => {
-    setSoundEnabled(true);
-    playWhoosh(true);
-  }, [playWhoosh, setSoundEnabled]);
 
   return (
     <SoundContext.Provider
@@ -242,10 +243,11 @@ export const SoundProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         soundEnabled,
         setSoundEnabled,
         toggleSound,
-        unlockAndEnable,
+        unlockAudio,
         playClick,
+        playHover,
+        playLetterPop,
         playPop,
-        playHoverTick,
         playWhoosh,
         playCubeTurn,
         playSuccess,

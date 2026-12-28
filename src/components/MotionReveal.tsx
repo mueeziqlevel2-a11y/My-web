@@ -24,7 +24,6 @@ export const MotionReveal: React.FC<MotionRevealProps> = ({
       return;
     }
 
-    // Only animate elements that start below the current viewport fold
     const rect = el.getBoundingClientRect();
     if (rect.top <= window.innerHeight * 1.05) {
       setVisible(true);
@@ -44,8 +43,6 @@ export const MotionReveal: React.FC<MotionRevealProps> = ({
     );
 
     observer.observe(el);
-
-    // Safety guarantee: never leave any section permanently invisible
     const safety = window.setTimeout(() => setVisible(true), 1200);
 
     return () => {
@@ -70,25 +67,25 @@ export const MotionReveal: React.FC<MotionRevealProps> = ({
 };
 
 const MARQUEE_ITEMS = [
-  '11 LIVE PROJECTS',
-  'SUNSET DRIVE MNA',
+  'SUNSET DRIVE 3D',
+  '10 LIVE PROJECTS',
   'FAST-NUCES SE ’26',
   'VIBE CODING USING AI',
   '3D RUBIK’S CUBE LAB',
-  'MNAX STUDIOS & ZUNKTOWN',
-  'RAWALPINDI & ISLAMABAD',
+  'MNAX STUDIOS',
+  'ZUNKTOWN',
 ];
 
 export const KineticMarquee: React.FC = () => {
   const row = [...MARQUEE_ITEMS, ...MARQUEE_ITEMS];
   return (
-    <div className="relative overflow-hidden border-y-[3px] border-[#111111] dark:border-[#F2EFE9] bg-[#D4FF3F] text-[#111111] py-3.5 sm:py-4">
-      <div className="flex w-max animate-marquee gap-8 font-display text-sm sm:text-base md:text-lg uppercase tracking-[0.06em]">
+    <div className="relative overflow-hidden border-y border-[#F2F2ED]/12 bg-[#C6FF3E] text-[#0A0A0A] py-3 sm:py-3.5">
+      <div className="flex w-max animate-marquee gap-10 font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.16em]">
         {row.map((item, idx) => (
-          <span key={`${item}-${idx}`} className="inline-flex items-center gap-8 whitespace-nowrap">
+          <span key={`${item}-${idx}`} className="inline-flex items-center gap-10 whitespace-nowrap">
             <span>{item}</span>
-            <span aria-hidden="true" className="text-[#FF4D00] font-black">
-              ✦
+            <span aria-hidden="true" className="opacity-45">
+              •
             </span>
           </span>
         ))}

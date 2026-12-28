@@ -8,6 +8,7 @@ export interface RecitationTrack {
   url: string;
 }
 
+// Verified direct HTTP 206 audio/mpeg (ID3v2.4) streams with Access-Control-Allow-Origin: *
 export const OMAR_BIN_DIA_TRACKS: RecitationTrack[] = [
   {
     id: 'al-mulk',
@@ -41,7 +42,6 @@ export const OMAR_BIN_DIA_TRACKS: RecitationTrack[] = [
 
 export const OMAR_BIN_DIA_INFO = {
   reciter: 'Omar Bin Diaa Al-Din',
-  surahTitle: 'Surah Al-Mulk · Ar-Rahman · Al-Muzzammil · Al-Kahf',
   archiveUrl: 'https://archive.org/details/20240229_20240229_1756',
   way2QuranUrl: 'https://way2quran.com/quran/reciter/omar-diaa-al-din.html',
 };
@@ -56,11 +56,15 @@ interface AudioContextValue {
   errorMessage: string;
   currentTime: number;
   duration: number;
+  volume: number;
+  isMuted: boolean;
   togglePlay: () => void;
   selectTrack: (index: number, autoPlay?: boolean) => void;
   nextTrack: () => void;
   prevTrack: () => void;
   seekTo: (time: number) => void;
+  setVolume: (vol: number) => void;
+  toggleMute: () => void;
   loadLocalFile: (file: File) => void;
 }
 
@@ -74,17 +78,22 @@ const AudioPlayerContext = createContext<AudioContextValue>({
   errorMessage: '',
   currentTime: 0,
   duration: 0,
+  volume: 0.85,
+  isMuted: false,
   togglePlay: () => {},
   selectTrack: () => {},
   nextTrack: () => {},
   prevTrack: () => {},
   seekTo: () => {},
+  setVolume: () => {},
+  toggleMute: () => {},
   loadLocalFile: () => {},
 });
 
 export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const objectUrlRef = useRef<string | null>(null);
+  const pendingPlayRef = useRef(false);
 
   const [activeTrackIndex, setActiveTrackIndex] = useState(0);
   const [isLocalFile, setIsLocalFile] = useState(false);
@@ -96,18 +105,21 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [errorMessage, setErrorMessage] = useState('');
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const pendingPlayRef = useRef(false);
+  const [volume, setVolumeState] = useState(0.85);
+  const [isMuted, setIsMuted] = useState(false);
 
-  // Clean up object URL on unmount
   useEffect(() => {
     return () => {
-      if (objectUrlRef.current) {
-        URL.revokeObjectURL(objectUrlRef.current);
-      }
+      if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
     };
   }, []);
 
-  // Reload audio element whenever src changes and autoplay if requested
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.volume = isMuted ? 0 : volume;
+  }, [volume, isMuted]);
+
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -121,12 +133,13 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
           setIsPlaying(true);
           setIsLoading(false);
           setHasAudioError(false);
+          setErrorMessage('');
         })
         .catch(() => {
           setIsLoading(false);
           setIsPlaying(false);
           setHasAudioError(true);
-          setErrorMessage('Stream blocked or unavailable — tap Play again or load an MP3.');
+          setErrorMessage('Audio could not stream in this browser. Open the fallback link below or load an MP3.');
         });
     }
   }, [src]);
@@ -153,7 +166,7 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
       setIsLoading(false);
       setIsPlaying(false);
       setHasAudioError(true);
-      setErrorMessage('Could not stream right now. Try switching Surah or click Load MP3.');
+      setErrorMessage('Stream blocked or offline — tap the Archive.org fallback link below or attach your MP3.');
     }
   }, [isPlaying]);
 
@@ -173,6 +186,7 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
     if (src === track.url) {
       const audio = audioRef.current;
+      pendingPlayRef.current = false;
       if (audio && autoPlay) {
         setIsLoading(true);
         audio
@@ -186,10 +200,8 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
             setHasAudioError(true);
           });
       }
-      pendingPlayRef.current = false;
       return;
     }
-
     setSrc(track.url);
   }, [src]);
 
@@ -208,10 +220,18 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setCurrentTime(audio.currentTime);
   }, [duration]);
 
+  const setVolume = useCallback((vol: number) => {
+    const clamped = Math.max(0, Math.min(1, vol));
+    setVolumeState(clamped);
+    if (clamped > 0 && isMuted) setIsMuted(false);
+  }, [isMuted]);
+
+  const toggleMute = useCallback(() => {
+    setIsMuted((m) => !m);
+  }, []);
+
   const loadLocalFile = useCallback((file: File) => {
-    if (objectUrlRef.current) {
-      URL.revokeObjectURL(objectUrlRef.current);
-    }
+    if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
     const url = URL.createObjectURL(file);
     objectUrlRef.current = url;
     setIsLocalFile(true);
@@ -236,11 +256,15 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
         errorMessage,
         currentTime,
         duration,
+        volume,
+        isMuted,
         togglePlay,
         selectTrack,
         nextTrack,
         prevTrack,
         seekTo,
+        setVolume,
+        toggleMute,
         loadLocalFile,
       }}
     >
@@ -265,7 +289,7 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
           setIsLoading(false);
           setIsPlaying(false);
           setHasAudioError(true);
-          setErrorMessage('Audio stream failed to load. Try another Surah or Load MP3.');
+          setErrorMessage('Audio stream failed to load — open the direct Archive.org fallback link below or load an MP3.');
         }}
         onEnded={() => {
           if (isLocalFile) {

@@ -8,7 +8,7 @@ import { useSound } from '../context/SoundContext';
 const GROUPS: ('All' | SkillCardItem['group'])[] = ['All', 'Core Build', 'Workflow', 'Deployment'];
 
 export const SkillsSection: React.FC = () => {
-  const { playClick, playPop } = useSound();
+  const { playClick, playHover } = useSound();
   const [groupFilter, setGroupFilter] = useState<'All' | SkillCardItem['group']>('All');
   const [selectedId, setSelectedId] = useState<string>(SKILL_CARDS[0].id);
 
@@ -21,22 +21,19 @@ export const SkillsSection: React.FC = () => {
   return (
     <section
       id="skills"
-      className="py-16 sm:py-24 bg-[#111111] dark:bg-[#0B0B0B] text-[#F2EFE9] border-b-[3px] border-[#111111] dark:border-[#F2EFE9]"
+      className="py-20 sm:py-28 bg-[#0E0E0E] text-[#F2F2ED] border-b border-[#F2F2ED]/10 overflow-x-clip"
     >
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-8 space-y-10 sm:space-y-12">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <MotionReveal className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.18em]">
-              <span className="px-2 py-0.5 bg-[#D4FF3F] text-[#111111] border-2 border-[#F2EFE9]">
-                04
-              </span>
-              <span className="text-[#D4FF3F]">Toolkit / Skills</span>
+            <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C6FF3E]">
+              • Toolkit / Skills
             </div>
-            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl leading-[0.92] tracking-[-0.03em] uppercase">
-              <PopText text="Tools I Build With" sound charClassName="pop-letter-dark" />
+            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl leading-[0.94] tracking-[-0.03em] uppercase">
+              <PopText text="Tools I Build With" variant="subtle" sound />
             </h2>
-            <p className="text-sm sm:text-base text-[#F2EFE9]/75">
-              Select any skill card below to inspect how I apply it across my personal and university web builds.
+            <p className="text-sm sm:text-base text-[#F2F2ED]/65">
+              Select any skill below to see how it powers my personal and university web projects.
             </p>
           </MotionReveal>
 
@@ -49,10 +46,11 @@ export const SkillsSection: React.FC = () => {
                   playClick();
                   setGroupFilter(g);
                 }}
-                className={`min-h-[38px] px-3.5 py-1.5 border-2 font-mono text-[11px] font-bold uppercase tracking-[0.08em] transition-colors cursor-pointer whitespace-nowrap ${
+                onMouseEnter={playHover}
+                className={`min-h-[34px] px-3.5 rounded-full border font-mono text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors cursor-pointer whitespace-nowrap ${
                   groupFilter === g
-                    ? 'bg-[#FF4D00] text-[#F2EFE9] border-[#F2EFE9]'
-                    : 'bg-transparent text-[#F2EFE9] border-[#F2EFE9]/40 hover:border-[#D4FF3F] hover:text-[#D4FF3F]'
+                    ? 'bg-[#C6FF3E] text-[#0A0A0A] border-[#C6FF3E]'
+                    : 'bg-transparent text-[#F2F2ED]/70 border-[#F2F2ED]/18 hover:border-[#C6FF3E] hover:text-[#C6FF3E]'
                 }`}
               >
                 {g}
@@ -70,23 +68,23 @@ export const SkillsSection: React.FC = () => {
                 <MotionReveal key={skill.id} delay={idx * 0.03}>
                   <button
                     type="button"
-                    onMouseEnter={playPop}
+                    onMouseEnter={playHover}
                     onClick={() => {
                       playClick();
                       setSelectedId(skill.id);
                     }}
-                    className={`w-full h-full min-h-[126px] text-left p-5 border-[3px] transition-all cursor-pointer flex flex-col justify-between gap-4 ${
+                    className={`w-full h-full min-h-[120px] text-left p-5 border transition-all cursor-pointer flex flex-col justify-between gap-4 ${
                       isSelected
-                        ? 'bg-[#D4FF3F] text-[#111111] border-[#F2EFE9] riso-shadow-orange -translate-y-1'
-                        : 'bg-[#1A1A1A] text-[#F2EFE9] border-[#F2EFE9]/30 hover:border-[#D4FF3F] hover:-translate-y-0.5'
+                        ? 'bg-[#C6FF3E] text-[#0A0A0A] border-[#C6FF3E]'
+                        : 'bg-[#111111] text-[#F2F2ED] border-[#F2F2ED]/12 hover:border-[#C6FF3E]/60'
                     }`}
                   >
-                    <div className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] opacity-75">
+                    <div className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] opacity-65">
                       {skill.group} · {String(idx + 1).padStart(2, '0')}
                     </div>
                     <div className="space-y-1">
                       <h3 className="font-display text-lg uppercase leading-tight">{skill.name}</h3>
-                      <p className="text-xs opacity-80">{skill.shortNote}</p>
+                      <p className="text-xs opacity-75">{skill.shortNote}</p>
                     </div>
                   </button>
                 </MotionReveal>
@@ -95,22 +93,22 @@ export const SkillsSection: React.FC = () => {
           </div>
 
           {/* Live Detail Panel */}
-          <MotionReveal delay={0.1} className="lg:col-span-4 lg:sticky lg:top-24">
-            <div className="p-6 sm:p-7 bg-[#FF4D00] text-[#F2EFE9] border-[3px] border-[#F2EFE9] riso-shadow-lime space-y-5">
-              <div className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#D4FF3F]">
+          <MotionReveal delay={0.08} className="lg:col-span-4 lg:sticky lg:top-28">
+            <div className="p-6 sm:p-8 bg-[#111111] border border-[#C6FF3E]/45 space-y-5">
+              <div className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#C6FF3E]">
                 Selected Tool · {activeSkill.group}
               </div>
-              <h3 className="font-display text-2xl sm:text-3xl uppercase leading-none">
+              <h3 className="font-display text-2xl sm:text-3xl uppercase leading-none text-[#F2F2ED]">
                 {activeSkill.name}
               </h3>
-              <p className="text-sm sm:text-base leading-relaxed text-[#F2EFE9]/95">
+              <p className="text-sm sm:text-base leading-relaxed text-[#F2F2ED]/75">
                 {activeSkill.detail}
               </p>
-              <div className="pt-4 border-t-2 border-[#F2EFE9]/30 space-y-1">
-                <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#D4FF3F]">
+              <div className="pt-4 border-t border-[#F2F2ED]/12 space-y-1">
+                <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#C6FF3E]">
                   Applied Across
                 </div>
-                <div className="font-bold text-sm">{activeSkill.usedIn}</div>
+                <div className="font-medium text-sm text-[#F2F2ED]">{activeSkill.usedIn}</div>
               </div>
             </div>
           </MotionReveal>

@@ -705,7 +705,7 @@ export const ProjectAnimatedLogo: React.FC<ProjectAnimatedLogoProps> = ({
     case 'sunset-drive':
       return (
         <div
-          className={`${sizeClass} relative flex flex-col items-center justify-center bg-[#180C1C] text-white select-none overflow-hidden`}
+          className={`${sizeClass} relative flex flex-col items-center justify-center bg-[#0A0A0A] text-[#F2F2ED] select-none overflow-hidden`}
         >
           <svg
             viewBox="0 0 220 120"
@@ -714,9 +714,8 @@ export const ProjectAnimatedLogo: React.FC<ProjectAnimatedLogoProps> = ({
           >
             <defs>
               <linearGradient id="sunsetDisc" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#FACC15" />
-                <stop offset="55%" stopColor="#FF4D00" />
-                <stop offset="100%" stopColor="#DB2777" />
+                <stop offset="0%" stopColor="#C6FF3E" />
+                <stop offset="100%" stopColor="#F2F2ED" stopOpacity="0.25" />
               </linearGradient>
             </defs>
             <motion.circle
@@ -728,27 +727,27 @@ export const ProjectAnimatedLogo: React.FC<ProjectAnimatedLogoProps> = ({
               transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
               style={{ transformOrigin: '110px 48px' }}
             />
-            <rect x="78" y="48" width="64" height="22" fill="#180C1C" />
-            <line x1="72" y1="48" x2="148" y2="48" stroke="#FACC15" strokeWidth="1.5" />
-            <line x1="110" y1="48" x2="80" y2="70" stroke="#FF4D00" strokeWidth="1.6" />
-            <line x1="110" y1="48" x2="140" y2="70" stroke="#FF4D00" strokeWidth="1.6" />
+            <rect x="78" y="48" width="64" height="22" fill="#0A0A0A" />
+            <line x1="68" y1="48" x2="152" y2="48" stroke="#C6FF3E" strokeWidth="1.4" />
+            <line x1="110" y1="48" x2="78" y2="70" stroke="#F2F2ED" strokeOpacity="0.6" strokeWidth="1.4" />
+            <line x1="110" y1="48" x2="142" y2="70" stroke="#F2F2ED" strokeOpacity="0.6" strokeWidth="1.4" />
             <motion.line
               x1="110"
               y1="52"
               x2="110"
               y2="68"
-              stroke="#FDE047"
+              stroke="#C6FF3E"
               strokeWidth="2"
               strokeDasharray="4 4"
               animate={prefersReducedMotion ? {} : { strokeDashoffset: [8, 0] }}
-              transition={{ duration: 1.1, repeat: Infinity, ease: 'linear' }}
+              transition={{ duration: 1.0, repeat: Infinity, ease: 'linear' }}
             />
             <text
               x="110"
               y="95"
               textAnchor="middle"
               className="font-display"
-              fill="#FAFAFA"
+              fill="#F2F2ED"
               fontSize="12.5"
               fontWeight="700"
               letterSpacing="2.5"
@@ -759,12 +758,12 @@ export const ProjectAnimatedLogo: React.FC<ProjectAnimatedLogoProps> = ({
               x="110"
               y="109"
               textAnchor="middle"
-              fill="#FF4D00"
+              fill="#C6FF3E"
               fontSize="7.5"
               fontWeight="600"
               letterSpacing="3"
             >
-              MNA · VERCEL
+              3D RACING · VERCEL
             </text>
           </svg>
         </div>

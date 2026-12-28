@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Gamepad2 } from 'lucide-react';
 import { WEB_PROJECTS } from '../data/portfolioData';
 import { Project } from '../types';
 import { TiltCard } from './TiltCard';
@@ -21,38 +21,45 @@ const CATEGORIES: Project['category'][] = [
 ];
 
 export const ExperienceProjects: React.FC = () => {
-  const { playClick, playPop } = useSound();
+  const { playClick, playHover } = useSound();
   const [activeCategory, setActiveCategory] = useState<Project['category']>('All');
 
-  const filtered = useMemo(() => {
-    if (activeCategory === 'All') return WEB_PROJECTS;
-    return WEB_PROJECTS.filter((p) => p.category === activeCategory);
+  const sunsetDrive = useMemo(
+    () => WEB_PROJECTS.find((p) => p.id === 'sunset-drive'),
+    [],
+  );
+
+  const otherProjects = useMemo(() => {
+    const rest = WEB_PROJECTS.filter((p) => p.id !== 'sunset-drive');
+    if (activeCategory === 'All') return rest;
+    if (activeCategory === 'Interactive') return [];
+    return rest.filter((p) => p.category === activeCategory);
   }, [activeCategory]);
+
+  const showFeaturedSunset =
+    Boolean(sunsetDrive) && (activeCategory === 'All' || activeCategory === 'Interactive');
 
   return (
     <section
       id="work"
-      className="relative py-16 sm:py-24 bg-[#F2EFE9] dark:bg-[#0F0F0F] border-b-[3px] border-[#111111] dark:border-[#F2EFE9] transition-colors"
+      className="relative py-20 sm:py-28 bg-[#0A0A0A] text-[#F2F2ED] border-b border-[#F2F2ED]/10 overflow-x-clip"
     >
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-8 space-y-10 sm:space-y-12">
         {/* Section Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <MotionReveal className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.18em]">
-              <span className="px-2 py-0.5 bg-[#FF4D00] text-[#F2EFE9] border-2 border-[#111111]">
-                03
-              </span>
-              <span className="text-[#111111] dark:text-[#D4FF3F]">Selected Work</span>
+            <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C6FF3E]">
+              • Selected Work
             </div>
-            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl leading-[0.92] tracking-[-0.03em] uppercase text-[#111111] dark:text-[#F2EFE9]">
-              <PopText text="11 Live Concept Builds" sound />
+            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl leading-[0.94] tracking-[-0.03em] uppercase text-[#F2F2ED]">
+              <PopText text="Featured Builds" variant="subtle" sound />
             </h2>
-            <p className="text-sm sm:text-base text-[#111111]/75 dark:text-[#F2EFE9]/75">
-              Nine personal web projects on Netlify, Sunset Drive MNA on Vercel, plus GearVault — our FAST-NUCES SE-B Group 08 university project on GitHub Pages.
+            <p className="text-sm sm:text-base text-[#F2F2ED]/65">
+              Sunset Drive 3D racing game on Vercel, 9 live concept websites on Netlify, and GearVault — our FAST-NUCES SE-B Group 08 project on GitHub Pages.
             </p>
           </MotionReveal>
 
-          {/* Interactive Filter Bar */}
+          {/* Minimal Filter Bar */}
           <div className="flex flex-wrap gap-2">
             {CATEGORIES.map((cat) => {
               const active = activeCategory === cat;
@@ -64,10 +71,11 @@ export const ExperienceProjects: React.FC = () => {
                     playClick();
                     setActiveCategory(cat);
                   }}
-                  className={`min-h-[38px] px-3.5 py-1.5 border-2 border-[#111111] dark:border-[#F2EFE9] font-mono text-[11px] font-bold uppercase tracking-[0.08em] transition-all cursor-pointer whitespace-nowrap ${
+                  onMouseEnter={playHover}
+                  className={`min-h-[34px] px-3 rounded-full border font-mono text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors cursor-pointer whitespace-nowrap ${
                     active
-                      ? 'bg-[#111111] dark:bg-[#D4FF3F] text-[#D4FF3F] dark:text-[#111111] riso-shadow-sm'
-                      : 'bg-white dark:bg-[#1A1A1A] text-[#111111] dark:text-[#F2EFE9] hover:bg-[#D4FF3F] hover:text-[#111111]'
+                      ? 'bg-[#C6FF3E] text-[#0A0A0A] border-[#C6FF3E]'
+                      : 'bg-transparent text-[#F2F2ED]/70 border-[#F2F2ED]/18 hover:border-[#C6FF3E] hover:text-[#C6FF3E]'
                   }`}
                 >
                   {cat}
@@ -77,89 +85,90 @@ export const ExperienceProjects: React.FC = () => {
           </div>
         </div>
 
-        {/* Editorial Bento Grid of All 11 Projects */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((project, idx) => {
-            const isWide =
-              activeCategory === 'All' &&
-              (project.id === 'mnaaa' || project.id === 'gearvault' || project.id === 'sunset-drive');
+        {/* Featured Project Card: Sunset Drive - My 3D Racing Game */}
+        {showFeaturedSunset && sunsetDrive ? (
+          <MotionReveal>
+            <div className="group relative bg-[#111111] border border-[#C6FF3E]/55 hover:border-[#C6FF3E] transition-colors overflow-hidden p-6 sm:p-10 grid lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-7 space-y-5">
+                <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#C6FF3E]">
+                  <Gamepad2 className="w-4 h-4" />
+                  <span>Featured Game · Vercel</span>
+                </div>
+                <h3 className="font-display text-3xl sm:text-5xl leading-[0.95] uppercase tracking-[-0.03em] text-[#F2F2ED]">
+                  <PopText text="Play Sunset Drive - My 3D Racing Game" variant="subtle" sound />
+                </h3>
+                <p className="text-sm sm:text-base text-[#F2F2ED]/72 max-w-xl leading-relaxed">
+                  {sunsetDrive.description}
+                </p>
+                <div className="pt-2 flex flex-wrap items-center gap-4">
+                  <a
+                    href={sunsetDrive.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={playClick}
+                    onMouseEnter={playHover}
+                    className="min-h-[48px] inline-flex items-center gap-2 px-7 rounded-full bg-[#C6FF3E] hover:bg-[#F2F2ED] text-[#0A0A0A] font-mono text-xs font-bold uppercase tracking-[0.14em] transition-colors whitespace-nowrap"
+                  >
+                    <span>PLAY GAME</span>
+                    <ArrowUpRight className="w-4 h-4" />
+                  </a>
+                  <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#F2F2ED]/45">
+                    3D · Interactive · Mobile Friendly
+                  </span>
+                </div>
+              </div>
 
-            const bannerBg =
-              project.accent === 'lime'
-                ? 'bg-[#D4FF3F] text-[#111111]'
-                : project.accent === 'orange'
-                  ? 'bg-[#FF4D00] text-[#F2EFE9]'
-                  : 'bg-[#111111] text-[#D4FF3F]';
+              <div className="lg:col-span-5 flex items-center justify-center">
+                <div className="w-full max-w-[360px] aspect-[16/10] border border-[#F2F2ED]/15 bg-[#0A0A0A] overflow-hidden p-4 flex items-center justify-center">
+                  <ProjectAnimatedLogo projectId="sunset-drive" />
+                </div>
+              </div>
+            </div>
+          </MotionReveal>
+        ) : null}
 
-            return (
-              <MotionReveal
-                key={project.id}
-                delay={Math.min(0.3, idx * 0.04)}
-                className={isWide ? 'lg:col-span-2 h-full' : 'h-full'}
-              >
-                <TiltCard
-                  maxTilt={6}
-                  glareColor="rgba(212, 255, 63, 0.16)"
-                  className="h-full"
-                >
+        {/* Clean Grid of 10 Live Projects */}
+        {otherProjects.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {otherProjects.map((project, idx) => (
+              <MotionReveal key={project.id} delay={Math.min(0.28, idx * 0.03)} className="h-full">
+                <TiltCard maxTilt={5} glareColor="rgba(198, 255, 62, 0.08)" className="h-full">
                   <article
                     data-cursor="card"
-                    onMouseEnter={playPop}
-                    className="group h-full flex flex-col bg-white dark:bg-[#161616] border-[3px] border-[#111111] dark:border-[#F2EFE9] riso-shadow overflow-hidden transition-transform duration-150 hover:-translate-y-1"
+                    onMouseEnter={playHover}
+                    className="group h-full flex flex-col justify-between bg-[#111111] border border-[#F2F2ED]/12 hover:border-[#C6FF3E]/70 transition-colors overflow-hidden"
                   >
-                    {/* Visual Emblem Stage */}
-                    <div
-                      className={`relative px-5 py-6 sm:px-6 sm:py-7 border-b-[3px] border-[#111111] dark:border-[#F2EFE9] flex items-center justify-between gap-4 overflow-hidden ${bannerBg}`}
-                    >
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 halftone-dots opacity-30"
-                      />
-                      <div className="relative z-10 flex items-center gap-4">
-                        <div className="h-14 w-14 shrink-0 flex items-center justify-center bg-white border-2 border-[#111111] riso-shadow-sm overflow-hidden p-1.5">
-                          <ProjectAnimatedLogo projectId={project.id} />
+                    {/* Minimal monochrome header row */}
+                    <div className="p-5 sm:p-6 space-y-5 flex-1 flex flex-col justify-between">
+                      <div className="space-y-4">
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="h-12 w-12 shrink-0 flex items-center justify-center bg-[#0A0A0A] border border-[#F2F2ED]/15 overflow-hidden p-1">
+                            <ProjectAnimatedLogo projectId={project.id} />
+                          </div>
+                          <span className="font-mono text-[11px] font-bold text-[#C6FF3E] tabular-nums">
+                            {project.number}
+                          </span>
                         </div>
-                        <div className="space-y-0.5">
-                          <div className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] opacity-80">
+
+                        <div className="space-y-1.5">
+                          <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#F2F2ED]/45">
                             {project.conceptType}
                           </div>
-                          <div className="font-display text-3xl sm:text-4xl leading-none tracking-tight tabular-nums">
-                            {project.number}
-                          </div>
+                          <h3 className="font-display text-xl uppercase tracking-tight text-[#F2F2ED] group-hover:text-[#C6FF3E] transition-colors">
+                            {project.title}
+                          </h3>
+                          <p className="text-sm text-[#F2F2ED]/68 leading-relaxed">
+                            {project.description}
+                          </p>
                         </div>
                       </div>
 
-                      <div className="relative z-10 text-right hidden sm:block">
-                        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] opacity-80">
-                          {project.category}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Card Body */}
-                    <div className="flex-1 p-5 sm:p-6 flex flex-col justify-between gap-5">
-                      <div className="space-y-3">
-                        <h3 className="font-display text-xl sm:text-2xl uppercase tracking-tight text-[#111111] dark:text-[#F2EFE9]">
-                          {project.title}
-                        </h3>
-                        <p className="text-sm text-[#111111]/80 dark:text-[#F2EFE9]/80 leading-relaxed">
-                          {project.description}
-                        </p>
-                      </div>
-
-                      <div className="space-y-4">
-                        {/* Unboxed typographic metadata per Zero-Pill Discipline */}
-                        <div className="font-mono text-[11px] text-[#111111]/65 dark:text-[#F2EFE9]/65 flex flex-wrap items-center gap-x-2 gap-y-1">
-                          {project.tags.map((tag, tIdx) => (
-                            <React.Fragment key={tag}>
-                              {tIdx > 0 ? <span aria-hidden="true">·</span> : null}
-                              <span>{tag}</span>
-                            </React.Fragment>
-                          ))}
+                      <div className="space-y-4 pt-4">
+                        <div className="font-mono text-[10px] text-[#F2F2ED]/45 uppercase tracking-[0.08em]">
+                          {project.tags.join(' · ')}
                         </div>
-
-                        <div className="pt-4 border-t-2 border-[#111111]/15 dark:border-[#F2EFE9]/15 flex items-center justify-between gap-3">
-                          <span className="font-mono text-[11px] font-bold uppercase text-[#111111]/60 dark:text-[#F2EFE9]/60 truncate">
+                        <div className="pt-4 border-t border-[#F2F2ED]/10 flex items-center justify-between gap-3">
+                          <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#F2F2ED]/50 truncate">
                             {project.stats}
                           </span>
                           {project.liveUrl ? (
@@ -168,9 +177,9 @@ export const ExperienceProjects: React.FC = () => {
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={playClick}
-                              className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#111111] dark:bg-[#D4FF3F] hover:bg-[#FF4D00] dark:hover:bg-[#FF4D00] text-[#F2EFE9] dark:text-[#111111] dark:hover:text-[#F2EFE9] font-mono text-[11px] font-bold uppercase tracking-[0.08em] border-2 border-[#111111] dark:border-[#F2EFE9] transition-colors whitespace-nowrap shrink-0"
+                              className="min-h-[34px] inline-flex items-center gap-1 px-3.5 rounded-full border border-[#F2F2ED]/25 hover:bg-[#C6FF3E] hover:border-[#C6FF3E] hover:text-[#0A0A0A] font-mono text-[10px] font-bold uppercase tracking-[0.1em] transition-colors whitespace-nowrap shrink-0"
                             >
-                              <span>Open Live</span>
+                              <span>Open</span>
                               <ArrowUpRight className="w-3.5 h-3.5" />
                             </a>
                           ) : null}
@@ -180,9 +189,9 @@ export const ExperienceProjects: React.FC = () => {
                   </article>
                 </TiltCard>
               </MotionReveal>
-            );
-          })}
-        </div>
+            ))}
+          </div>
+        ) : null}
       </div>
     </section>
   );

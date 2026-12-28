@@ -8,14 +8,11 @@ interface CertificateCardProps {
   onSelect?: (cert: RecreatedCertificate) => void;
 }
 
-const CrestIcon: React.FC<{ kind: RecreatedCertificate['kind']; color: string }> = ({
-  kind,
-  color,
-}) => {
-  if (kind === 'ieee-cert') return <Code2 className="w-4 h-4" style={{ color }} />;
-  if (kind === 'arduino-cert') return <Cpu className="w-4 h-4" style={{ color }} />;
-  if (kind === 'school-cert') return <Award className="w-4 h-4" style={{ color }} />;
-  return <ShieldCheck className="w-4 h-4" style={{ color }} />;
+const CrestIcon: React.FC<{ kind: RecreatedCertificate['kind'] }> = ({ kind }) => {
+  if (kind === 'ieee-cert') return <Code2 className="w-4 h-4 text-[#C6FF3E]" />;
+  if (kind === 'arduino-cert') return <Cpu className="w-4 h-4 text-[#C6FF3E]" />;
+  if (kind === 'school-cert') return <Award className="w-4 h-4 text-[#C6FF3E]" />;
+  return <ShieldCheck className="w-4 h-4 text-[#C6FF3E]" />;
 };
 
 export const CertificateCard: React.FC<CertificateCardProps> = ({
@@ -25,7 +22,7 @@ export const CertificateCard: React.FC<CertificateCardProps> = ({
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
   const [modalView, setModalView] = useState<'photo' | 'summary'>(
-    cert.imageSrc ? 'photo' : 'summary'
+    cert.imageSrc ? 'photo' : 'summary',
   );
 
   const isCertificate =
@@ -34,177 +31,98 @@ export const CertificateCard: React.FC<CertificateCardProps> = ({
 
   const summaryContent = (
     <div
-      className={`relative w-full h-full bg-white text-[#111111] ${
+      className={`relative w-full h-full bg-white text-[#0A0A0A] ${
         expanded ? 'p-6 sm:p-10' : 'p-5 sm:p-6'
       } flex flex-col justify-between overflow-hidden`}
     >
-      {isCertificate ? (
-        <>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-2 border"
-            style={{ borderColor: cert.accentHex }}
-          />
-          {cert.kind === 'ieee-cert' ? (
-            <>
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute top-0 left-0 w-10 h-10"
-                style={{ background: 'linear-gradient(135deg, #0B2545 50%, transparent 50%)' }}
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-0 right-0 w-10 h-10"
-                style={{ background: 'linear-gradient(315deg, #C81E1E 50%, transparent 50%)' }}
-              />
-            </>
-          ) : null}
-          {cert.kind === 'arduino-cert' ? (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute top-0 right-0 bottom-0 w-2.5"
-              style={{ backgroundColor: cert.accentHex }}
-            />
-          ) : null}
-          {cert.kind === 'school-cert' ? (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-3 border border-dashed border-[#166534]/55"
-            />
-          ) : null}
-        </>
-      ) : (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 inset-x-0 h-2"
-          style={{ backgroundColor: cert.accentHex }}
-        />
-      )}
-
-      <div className="relative z-10 space-y-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="inline-flex items-center gap-2">
-            <span className="h-9 w-9 shrink-0 flex items-center justify-center bg-[#F2EFE9] border-2 border-[#111111]">
-              <CrestIcon kind={cert.kind} color={cert.accentHex} />
-            </span>
-            <div>
-              <div
-                className="font-mono text-[10px] font-bold uppercase tracking-[0.14em]"
-                style={{ color: cert.accentHex }}
-              >
-                {cert.issuer}
-              </div>
-              {cert.subIssuer ? (
-                <div className="text-[11px] text-[#111111]/65 leading-tight">{cert.subIssuer}</div>
-              ) : null}
-            </div>
-          </div>
+      <div className="space-y-3">
+        <div className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#0A0A0A]/60">
+          {cert.issuer}
         </div>
-
-        <div className="pt-2 space-y-1.5 text-center border-y border-[#111111]/12 py-4">
-          <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#111111]/60">
+        <div className="border-y border-[#0A0A0A]/12 py-5 text-center space-y-1.5">
+          <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#0A0A0A]/55">
             {cert.heading}
           </div>
-          <div
-            className={`font-display uppercase leading-tight ${
-              expanded ? 'text-2xl sm:text-3xl' : 'text-lg sm:text-xl'
-            }`}
-            style={{ color: cert.accentHex }}
-          >
+          <div className="font-display text-2xl sm:text-3xl uppercase text-[#0A0A0A]">
             {cert.awardLabel}
           </div>
-          <div className="text-xs text-[#111111]/60 pt-1">Presented to</div>
-          <div
-            className={`font-display tracking-tight text-[#111111] ${
-              expanded ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg'
-            }`}
-          >
-            {cert.recipient}
-          </div>
+          <div className="text-xs text-[#0A0A0A]/55 pt-1">Presented to</div>
+          <div className="font-display text-xl text-[#0A0A0A]">{cert.recipient}</div>
         </div>
-
-        <p
-          className={`text-[#111111]/80 leading-relaxed text-center ${
-            expanded ? 'text-sm sm:text-base max-w-xl mx-auto' : 'text-xs line-clamp-3'
-          }`}
-        >
+        <p className="text-sm text-[#0A0A0A]/80 leading-relaxed text-center max-w-xl mx-auto">
           {cert.details}
         </p>
       </div>
 
-      <div className="relative z-10 mt-5 pt-3 border-t border-[#111111]/15 space-y-3">
+      <div className="mt-6 pt-4 border-t border-[#0A0A0A]/12 space-y-3">
         {cert.signatories && cert.signatories.length > 0 && expanded ? (
           <div
-            className={`grid gap-4 pt-2 ${
+            className={`grid gap-4 ${
               cert.signatories.length > 1 ? 'sm:grid-cols-2' : 'grid-cols-1 max-w-xs mx-auto'
             }`}
           >
             {cert.signatories.map((sig) => (
               <div key={sig.name} className="text-center">
-                <div className="mx-auto w-36 border-b border-[#111111]/50 mb-1.5" />
-                <div className="text-xs font-bold text-[#111111]">{sig.name}</div>
-                <div className="text-[11px] text-[#111111]/65">{sig.role}</div>
+                <div className="mx-auto w-32 border-b border-[#0A0A0A]/40 mb-1" />
+                <div className="text-xs font-bold">{sig.name}</div>
+                <div className="text-[11px] text-[#0A0A0A]/60">{sig.role}</div>
               </div>
             ))}
           </div>
         ) : null}
 
         {cert.accreditations && cert.accreditations.length > 0 ? (
-          <div className="text-center font-mono text-[9.5px] uppercase tracking-[0.08em] text-[#111111]/60">
+          <div className="text-center font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#0A0A0A]/55">
             {cert.accreditations.join(' · ')}
           </div>
         ) : null}
 
-        <div className="flex items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[#111111]/70">
+        <div className="flex items-center justify-between font-mono text-[10px] font-bold uppercase text-[#0A0A0A]/70">
           <span>{isCertificate ? 'Certificate Summary' : 'Shield Summary'}</span>
-          <span className="tabular-nums text-[#111111]">{cert.sessionOrDate}</span>
+          <span className="tabular-nums text-[#0A0A0A]">{cert.sessionOrDate}</span>
         </div>
       </div>
     </div>
   );
 
-  // Full-screen modal viewer with Original Photo / Card Summary toggle
   if (expanded) {
     return (
-      <div className="w-full bg-white text-[#111111] border-[3px] border-[#111111] overflow-hidden">
+      <div className="w-full bg-[#111111] border border-[#F2F2ED]/20 overflow-hidden">
         {hasPhoto ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 bg-[#F2EFE9] border-b-[3px] border-[#111111]">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 bg-[#0E0E0E] border-b border-[#F2F2ED]/12">
             <div className="min-w-0">
-              <div
-                className="font-mono text-[10px] font-bold uppercase tracking-[0.16em]"
-                style={{ color: cert.accentHex }}
-              >
+              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#C6FF3E]">
                 {cert.issuer}
               </div>
-              <div className="font-display text-sm sm:text-base uppercase truncate text-[#111111]">
+              <div className="font-display text-sm sm:text-base uppercase truncate text-[#F2F2ED]">
                 {cert.awardLabel} — {cert.sessionOrDate}
               </div>
             </div>
 
-            <div className="inline-flex border-2 border-[#111111] bg-white">
+            <div className="inline-flex rounded-full border border-[#F2F2ED]/20 bg-[#0A0A0A] p-0.5">
               <button
                 type="button"
                 onClick={() => setModalView('photo')}
-                className={`px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-[0.1em] inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                   modalView === 'photo'
-                    ? 'bg-[#111111] text-[#D4FF3F]'
-                    : 'text-[#111111] hover:bg-[#F2EFE9]'
+                    ? 'bg-[#C6FF3E] text-[#0A0A0A]'
+                    : 'text-[#F2F2ED]/70 hover:text-[#F2F2ED]'
                 }`}
               >
                 <ImageIcon className="w-3.5 h-3.5" />
-                Original Photo
+                Photo
               </button>
               <button
                 type="button"
                 onClick={() => setModalView('summary')}
-                className={`px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] inline-flex items-center gap-1.5 border-l-2 border-[#111111] transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-[0.1em] inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                   modalView === 'summary'
-                    ? 'bg-[#111111] text-[#D4FF3F]'
-                    : 'text-[#111111] hover:bg-[#F2EFE9]'
+                    ? 'bg-[#C6FF3E] text-[#0A0A0A]'
+                    : 'text-[#F2F2ED]/70 hover:text-[#F2F2ED]'
                 }`}
               >
                 <FileText className="w-3.5 h-3.5" />
-                Card Summary
+                Summary
               </button>
             </div>
           </div>
@@ -217,7 +135,7 @@ export const CertificateCard: React.FC<CertificateCardProps> = ({
             }`}
           >
             {cert.rotateClass ? (
-              <div className="relative w-full max-w-2xl aspect-[4/3] flex items-center justify-center overflow-hidden bg-white border border-[#111111]/10">
+              <div className="relative w-full max-w-2xl aspect-[4/3] flex items-center justify-center overflow-hidden bg-white">
                 <img
                   src={cert.imageSrc}
                   alt={cert.imageAlt || cert.heading}
@@ -232,9 +150,7 @@ export const CertificateCard: React.FC<CertificateCardProps> = ({
                 alt={cert.imageAlt || cert.heading}
                 referrerPolicy="no-referrer"
                 onError={() => setImgFailed(true)}
-                className={`w-full object-contain ${
-                  cert.isShieldPhoto ? 'max-h-[70vh]' : 'max-h-[68vh]'
-                }`}
+                className="w-full max-h-[70vh] object-contain"
               />
             )}
           </div>
@@ -245,19 +161,10 @@ export const CertificateCard: React.FC<CertificateCardProps> = ({
     );
   }
 
-  // Gallery Card (Real studio shield / certificate photo + sharp editorial footer)
   const cardInner = hasPhoto ? (
-    <div className="relative w-full h-full bg-white text-[#111111] border-[3px] border-[#111111] flex flex-col overflow-hidden">
-      {/* Top accent bar */}
+    <div className="relative w-full h-full bg-[#111111] border border-[#F2F2ED]/12 group-hover:border-[#C6FF3E] transition-colors flex flex-col overflow-hidden">
       <div
-        aria-hidden="true"
-        className="w-full h-1.5 shrink-0"
-        style={{ backgroundColor: cert.accentHex }}
-      />
-
-      {/* Image stage */}
-      <div
-        className={`relative w-full h-64 sm:h-72 flex items-center justify-center overflow-hidden border-b-2 border-[#111111]/15 ${
+        className={`relative w-full h-60 sm:h-68 flex items-center justify-center overflow-hidden ${
           cert.isShieldPhoto ? 'bg-[#F7F6F2] p-3' : 'bg-white p-3'
         }`}
       >
@@ -283,45 +190,31 @@ export const CertificateCard: React.FC<CertificateCardProps> = ({
           />
         )}
 
-        {/* Corner Zoom Trigger */}
-        <span className="absolute top-2.5 right-2.5 h-8 w-8 flex items-center justify-center bg-[#F2EFE9]/95 border-2 border-[#111111] text-[#111111] group-hover:bg-[#D4FF3F] transition-colors">
+        <span className="absolute top-2.5 right-2.5 h-8 w-8 rounded-full flex items-center justify-center bg-[#0A0A0A]/85 text-[#F2F2ED] group-hover:bg-[#C6FF3E] group-hover:text-[#0A0A0A] transition-colors">
           <Maximize2 className="w-3.5 h-3.5" />
-        </span>
-
-        {/* Subtle authentic label badge */}
-        <span className="absolute bottom-2.5 left-2.5 px-2 py-0.5 bg-[#111111]/88 text-[#F2EFE9] font-mono text-[9px] font-bold uppercase tracking-[0.14em]">
-          {cert.isShieldPhoto ? 'Original Shield' : 'Original Certificate'}
         </span>
       </div>
 
-      {/* Clean caption footer */}
       <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <CrestIcon kind={cert.kind} color={cert.accentHex} />
-            <span
-              className="font-mono text-[10px] font-bold uppercase tracking-[0.13em] truncate"
-              style={{ color: cert.accentHex }}
-            >
-              {cert.issuer}
-            </span>
+          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[#C6FF3E]">
+            <CrestIcon kind={cert.kind} />
+            <span className="truncate">{cert.issuer}</span>
           </div>
-          <h4 className="font-display text-lg uppercase leading-tight text-[#111111]">
+          <h4 className="font-display text-lg uppercase leading-tight text-[#F2F2ED]">
             {cert.awardLabel}
           </h4>
-          <p className="text-xs text-[#111111]/70 leading-snug line-clamp-2">{cert.heading}</p>
+          <p className="text-xs text-[#F2F2ED]/60 line-clamp-2">{cert.heading}</p>
         </div>
 
-        <div className="pt-2.5 border-t border-[#111111]/12 flex items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[#111111]/70">
+        <div className="pt-2.5 border-t border-[#F2F2ED]/10 flex items-center justify-between gap-2 font-mono text-[10px] uppercase text-[#F2F2ED]/50">
           <span className="truncate">{cert.recipient}</span>
-          <span className="tabular-nums text-[#111111] shrink-0">{cert.sessionOrDate}</span>
+          <span className="tabular-nums text-[#F2F2ED]/85 shrink-0">{cert.sessionOrDate}</span>
         </div>
       </div>
     </div>
   ) : (
-    <div className="relative w-full h-full border-[3px] border-[#111111] overflow-hidden">
-      {summaryContent}
-    </div>
+    summaryContent
   );
 
   if (onSelect) {
@@ -329,7 +222,7 @@ export const CertificateCard: React.FC<CertificateCardProps> = ({
       <button
         type="button"
         onClick={() => onSelect(cert)}
-        className="group w-full h-full text-left riso-shadow transition-transform duration-150 hover:-translate-y-1 cursor-pointer block"
+        className="group w-full h-full text-left cursor-pointer block"
         aria-label={`Open full view of ${cert.heading} — ${cert.awardLabel}`}
       >
         {cardInner}

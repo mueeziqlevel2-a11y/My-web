@@ -30,7 +30,7 @@ export const PERSONAL_INFO = {
   zunkTownUrl: 'https://www.youtube.com/@ZunkTown',
   bio: "I am a Vibe Coder and current Software Engineering student at FAST-NUCES Islamabad (2026 Intake, Ongoing). I turn fresh ideas into clean, mobile-responsive concept websites using AI-assisted workflows — exploring interactive drives, coding platforms, creative studios, salons, clinics, gyms, and dining experiences.",
   stats: [
-    { label: 'Live Projects', value: '11 Live Projects' },
+    { label: 'Live Projects', value: '10 Live Projects' },
     { label: 'FAST-NUCES Islamabad', value: 'BS SE Ongoing' },
     { label: 'FBISE ICS', value: '954/1100 (86.7%)' },
     { label: 'FBISE Matriculation', value: '924/1100 (84.0%)' },
@@ -420,17 +420,17 @@ export const WEB_PROJECTS: Project[] = [
   },
   {
     id: 'sunset-drive',
-    number: '11',
-    title: 'Sunset Drive MNA',
+    number: 'FT',
+    title: 'Sunset Drive',
     category: 'Interactive',
-    conceptType: 'Interactive Web Experience',
+    conceptType: '3D Racing Game · Vercel',
     description:
-      'A sleek sunset driving showcase built and deployed on Vercel — pairing atmospheric visuals, smooth motion, and responsive web controls.',
-    tags: ['Interactive UI', 'Motion', 'Vercel'],
-    features: ['Sunset Aesthetic', 'Smooth Controls', 'Mobile Responsive'],
+      'Play Sunset Drive - My 3D Racing Game deployed live on Vercel with smooth controls, atmospheric visuals, and full mobile compatibility.',
+    tags: ['3D Game', 'Racing', 'Vercel'],
+    features: ['3D Racing', 'Smooth Controls', 'Mobile Responsive'],
     liveUrl: 'https://sunset-drive-mna.vercel.app/',
-    stats: 'Interactive Build · Vercel',
-    accent: 'orange',
+    stats: 'Featured Game · Vercel',
+    accent: 'lime',
   },
 ];
 
